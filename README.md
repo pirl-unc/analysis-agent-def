@@ -33,10 +33,10 @@ analysis_agent_def/
 ├── loki/                         and the tools and records that are this domain's
 ├── heimdall/                     (the manager's stale-audit list, audit dispatch and
 │                                 review sheet; Loki's R library; Heimdall's trust records)
-├── raft_assistant/               a specialist that works in this folder: its rule file,
-│                                 its notes and its tools are tracked, its sessions are not
-└── tools/                        what the Meta-Agent runs for this domain and no agent
-                                  type owns: the two genome reference builders
+└── raft_assistant/               a specialist that works in this folder: its rule file,
+                                  its notes and its tools are tracked, its sessions are
+                                  not. Its tools include every importer and builder of
+                                  the lab reference store, which that agent writes
 ```
 
 ## A type folder

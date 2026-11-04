@@ -199,7 +199,7 @@ def main():
         "date": date.today().isoformat(), "requested_by": a.requested_by,
         "requested_for": {"project": a.project, "step": a.step},
         "parent": {"path": f"../{plain.name}/{chain.name}", "sha256": got},
-        "renamed_by": "meta_agent tools/build_liftover_chain.py",
+        "renamed_by": "raft_assistant tools/build_liftover_chain.py",
         "method": ("both sides' contig names translated to the Ensembl FASTA indexes' "
                    "names by sequence length; a contig matching no sequence or more "
                    "than one is refused, and its chains dropped"),
