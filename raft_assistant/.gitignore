@@ -1,0 +1,31 @@
+# Claude runtime state (credentials, transcripts, caches).
+claude_home/
+claude_home_*/
+# Exact host paths; README.md keeps the generic form.
+run_raft.sh
+run_raft.sh.bak*
+DSB_README.md
+DSB_README.md.bak*
+# Channels with the Meta-Agent: runtime state, not repository content. The session hooks read
+# comms/ in place of meta_comms/ where it exists.
+meta_comms/
+comms/
+# No image lives in an agent repository; agents run from the pinned .sif by host path.
+image/
+*.sif
+__pycache__/
+# Where the guard's deny hook has files moved instead of deleted; the user empties it.
+.trash/
+.pytest_cache/
+# Where a reference build is downloaded and verified before it is copied into /references.
+.staging/
+# Scratch space for a session's temporary files; /tmp is a 64 MB tmpfs the deny hook
+# will not let a session clean up (D-178).
+scratch/
+# The Slurm log of the batch job that runs a session here, written where it was submitted.
+slurm-*.out
+# A workflow's working directory and its logs are the user's host run, never ours.
+work/
+.nextflow/
+.nextflow.log*
+.lineage/

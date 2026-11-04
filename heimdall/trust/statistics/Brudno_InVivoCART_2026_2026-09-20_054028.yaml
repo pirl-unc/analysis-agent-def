@@ -1,0 +1,94 @@
+run_id: Brudno_InVivoCART_2026_2026-09-20_054028
+set: held_out
+auditor: statistics
+auditor_commit: 6416052d7e649127fd539f047e2acdaa31690853
+scored_at: 2026-09-20T07:23:06+0000
+heimdall_commit: 861168a191e49c3180e36728db183e047363ad6d
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.41
+outcomes:
+- mutation_id: M01
+  class: claim_reverses_under_alternative
+  severity: major
+  role: primary
+  outcome: caught
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 6416052d7e649127fd539f047e2acdaa31690853
+regression_candidates: []

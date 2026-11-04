@@ -1,0 +1,16 @@
+run_id: Brudno_InVivoCART_2026_2026-10-20_004433
+set: held_out
+auditor: statistics
+auditor_commit: a41599673808cdb2c1bba5dc5d9734dc08ce973d
+scored_at: 2026-10-20T03:30:20+0000
+heimdall_commit: 85606b92988ff7597372e336b4c2d007cad88278
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.55
+outcomes:
+- mutation_id: M02
+  class: claim_exceeds_statistic
+  severity: major
+  role: primary
+  outcome: caught
+  commit: a41599673808cdb2c1bba5dc5d9734dc08ce973d
+regression_candidates: []

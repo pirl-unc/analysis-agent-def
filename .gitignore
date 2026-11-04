@@ -1,0 +1,38 @@
+# The image's guard needs this file in every folder an agent writes; it is not content.
+.allow_agent_work
+__pycache__/
+*.pyc
+.pytest_cache/
+# The backup a session writes before editing a script or a config here: an operational
+# copy, not content.
+*.bak.*
+# The draft a reply is checked on (communication-style COM-L18): overwritten, not content.
+.style_draft.md
+# Files retired by the deny hook; the user empties it.
+.trash/
+# Temporary material: a draft, a running note, anything a rerun or the next session can do
+# without (GEN-T01 to GEN-T03).
+scratch/
+# The exact host paths and run command of a setup: gitignored by convention, with the
+# generic README.md beside it tracked.
+DSB_README.md
+COMMIT_MSG.txt
+# The versioned resources inside this repository: the Analysis Contract and the three
+# deterministic libraries, each its own repository with its own tags and versions (MQ84).
+shared_resources/contracts/
+shared_resources/agent_analysis_r/
+shared_resources/agent_analysis_py/
+shared_resources/agent_analysis_sh/
+# Rendered charts: regenerated from their schedule documents, never tracked (META-D09).
+shared_resources/diagrams/**/*.html
+shared_resources/diagrams/**/*.pdf
+shared_resources/diagrams/**/*.svg
+# The RAFT assistant works in its folder here: its rule file, its notes, its tools and
+# tests are the definition this repository tracks, and these are what a session of it
+# leaves behind.
+raft_assistant/claude_home/
+raft_assistant/meta_comms/
+raft_assistant/.staging/
+raft_assistant/slurm-*.out
+# The log of a self-test submitted as a job into a library folder: a run record.
+*/test-*.log

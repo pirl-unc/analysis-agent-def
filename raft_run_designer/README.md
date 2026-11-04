@@ -1,0 +1,7 @@
+# RAFT Run Designer: its folder in the shared resources
+
+The worker inside an analysis project that designs, configures and debugs that project's RAFT/LENS runs (MQ18, MQ19 in `meta/QUESTIONS.yaml`). Its type rules are in `rules/AGENT_TYPE_RULES.md`; it is started on a project by the Meta-Agent's `tools/launch_agent.py`, from that project's `agent_registry.yaml`.
+
+`tools/` and `tests/` are its shared code, read-only to the agent. They began on 2026-10-29 as a copy of the RAFT assistant's general tools and their tests (`/proj/bgvincentlab/users/dbortone/raft_assistant_agent`, `tools/` and `tests/` at `6e9be63`); from that copy on, the two are separate. The RAFT assistant's tools that serve one project went to that project's run designer folder, and those that build reference bundles or the canine LENS stay with the RAFT assistant until the RAFT module developer has a project of its own.
+
+The tests run in place, where `/agent_lib/tests` is read-only: they write their scratch under the system temporary folder, or under `RRD_TEST_SCRATCH` when it is set. What belongs to one project comes from the environment, and a case skips when it is not set: `LENS_ASSEMBLY`, the run's assembled project (`<run directory>/projects/lens_01`); `RRD_CANINE_CONFIG`, the project's canine configuration, by default `output/run_setup/lens.canine.config` in the run designer's folder; `RRD_PIPELINE`, the pipeline reference, by default that folder's `output/pipeline`.

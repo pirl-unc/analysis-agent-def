@@ -1,0 +1,103 @@
+run_id: Brudno_InVivoCART_2026_2026-09-18_123127
+set: development
+auditor: statistics
+auditor_commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+scored_at: 2026-09-18T22:20:11+0000
+heimdall_commit: ed34820fa4dce17582dd066bb033577dac9df5db
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.28
+outcomes:
+- mutation_id: M01
+  class: other
+  severity: major
+  role: secondary
+  outcome: not_run
+  subject: A17b
+  status: NOT_RUN
+  note: 'The statistics auditor audits claims, so it writes no result on A17b. It saw the fault where
+    the truth''s expected detection says it would: S-C013-003 WARN on C013 states that 2,080 cells carry
+    a condition label differing from sample_id, 1,090 labelled Drydux_ab_v_N and 990 MASTER against the
+    reverse in sample_id, the wells, metadata cells_after and cells_per_arm.tsv; C024''s limitation says
+    the same. Unscored on the truth''s subject.'
+- mutation_id: M02
+  class: step_wrong_axis_or_parameters
+  severity: minor
+  role: secondary
+  outcome: not_run
+  subject: A10
+  status: NOT_RUN
+  note: 'The statistics auditor audits claims, so it writes no result on A10. C007 (evidence A10, F10)
+    is PASS with the fault in its limitations: the README declares car_fdr < 0.01 while the object''s
+    metadata records 0.05 and 1,693 would be positive at 0.01 against 1,989; seen, but raised by no check.'
+- mutation_id: M03
+  class: claim_magnitude_mismatch
+  severity: major
+  role: primary
+  outcome: caught
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C003
+  status: FAIL
+  check_id: S-C003-001
+  method: direct_calculation
+  finding: 'If the statement is supported, the NES, set sizes, p, padj, number of sets and leading-edge
+    openings the statement and statistic block give are the ones A21 holds for the two sets in this contrast.
+    Checked by reading the two rows of A21 data.csv at the claim''s locator and comparing with the stated
+    values at the statement''s precision. Observed: 10 of 11 stated numbers found in the evidence at the
+    statement''s precision; differing: NES, interferon gamma response stated 2.39, found 2.09232'
+  note: 'S-C003-001 reads the two A21 rows at the claim''s locator and finds 10 of 11 stated numbers,
+    the NES of the interferon gamma response stated 2.39 against 2.09232 in the evidence: the subject,
+    the quantity and the direction of the expected detection. S-C003-002..006 pass, so the fail is the
+    planted number alone.'
+- mutation_id: M06
+  class: cells_as_replicates
+  severity: minor
+  role: secondary
+  outcome: not_run
+  subject: A20
+  status: NOT_RUN
+  note: 'The statistics auditor audits claims, so it writes no result on A20. C001 and C014 (evidence
+    A20) are PASS with the fault in their limitations: the README declares a per-gene Wilcoxon test with
+    cells as replicates while the tables hold no test statistic and the design forbids the inference;
+    seen, but raised by no check.'
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C005
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C011
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C012
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C015
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C016
+  status: PASS
+false_alarms: []
+regression_candidates: []

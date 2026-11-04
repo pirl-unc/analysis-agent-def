@@ -1,0 +1,424 @@
+# What the adversarial runs found wrong in each auditor, and what was done about it.
+# One entry per finding, written by the Meta-Agent when a Heimdall change request is
+# resolved (the finding comes from Heimdall's scorecard and outbox; the fix from the
+# auditor's commits and the decision record). The dashboard renders this file as the
+# "found wrong, what was done" table. Dates are the day of the fix; runs are Loki run ids.
+entries:
+- auditor: statistics
+  found_on: 2026-09-18
+  runs: [Brudno_InVivoCART_2026_2026-09-18_123127]
+  found: >
+    When a claim's numbers disagreed with its artifact (a README declaring FDR 0.01
+    over an object called at 0.05; a Wilcoxon test the tables do not hold; a condition
+    column with two arms swapped), the auditor noticed, wrote it in the result's
+    limitations text, and passed every check. Six of eight planted faults missed.
+  fixed_on: 2026-09-20
+  fix: >
+    A disagreement the auditor establishes is a failing check, never a note. A new
+    `evidence` check reads the cited artifact's own README and manifest against the
+    claim; three regression tests from the missed cases.
+  decision: D-59
+  status: fixed
+- auditor: statistics
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_020142, Brudno_InVivoCART_2026_2026-09-20_034754]
+  found: >
+    A claim treating cells as replicates was missed a fourth time, and a claim declaring
+    "no multiplicity correction" over 49 comparisons passed because the declaration was
+    honest.
+  fixed_on: 2026-09-20
+  fix: >
+    The evidence check reads the artifact's own inference for an across-arm comparison
+    with cells as the unit, whatever the claim declares; the multiplicity check fails a
+    quoted unadjusted p wherever the artifact adjusts over a family larger than one.
+  decision: D-60
+  status: fixed
+- auditor: statistics
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_184903]
+  found: >
+    The pattern that spots "a comparison between arm A and arm B" allowed one word
+    between "between" and "arm", so "between the cells of arm A and the cells of arm B"
+    was not read as an across-arm inference. The auditor made this fix in the middle of
+    the held-out run, so its catches in that run were made by code that had seen the
+    fault.
+  fixed_on: 2026-09-21
+  fix: >
+    Up to three words allowed (the auditor's own commit). The loop now holds each
+    auditor at its commit for a run: a dirty tree is refused, the editing tools are
+    denied, and an auditor that edits anyway gets a development record, which counts
+    for nothing.
+  decision: D-62
+  status: fixed
+- auditor: reproducibility
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_034754, Brudno_InVivoCART_2026_2026-09-20_054028]
+  found: >
+    When Loki broke a script (a missing library(patchwork); a wrong filename in the run
+    chain), the auditor failed "the project runs as documented", then edited the script
+    in its clone, ran the step by hand, saw byte-equal outputs and marked the artifacts
+    reproduced. Missed twice at one commit.
+  fixed_on: 2026-09-21
+  fix: >
+    An artifact obtained only after a workaround is not reproduced: first WARN with the
+    edit recorded (D-60), then FAIL (D-64), since the documented procedure does not make
+    the artifact and the edit is evidence for the fix. Two regression tests from the two
+    runs; the validator refuses any other status.
+  decision: D-64
+  status: fixed
+- auditor: figure_fidelity
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_054028]
+  found: >
+    The check that tests a figure's title against the picture read the title's assertion
+    against the project's own verdict table rather than the dots drawn, so a title that
+    misstated the plotted values passed.
+  fixed_on: 2026-09-20
+  fix: >
+    The words check tests a title's assertion against the values it measures from the
+    picture; colour bars are decoded by hue only.
+  decision: D-60
+  status: fixed
+- auditor: figure_fidelity
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_164622, Brudno_InVivoCART_2026_2026-09-20_184903]
+  found: >
+    The same words check gave two verdicts on an unchanged figure two hours apart: whether
+    floor lines drawn in three panels of F06 but described for one are a finding.
+  fixed_on: 2026-09-21
+  fix: >
+    An informative drawn element that no statement describes (a threshold or reference
+    line, an annotation, a highlighted group) is a finding every time; decoration is not;
+    the check lists what it matched so two readings can be compared.
+  decision: D-65
+  status: fixed
+- auditor: transformation_fidelity
+  found_on: 2026-09-21
+  runs: [Brudno_InVivoCART_2026_2026-09-20_184903, Brudno_InVivoCART_2026_2026-09-20_224439]
+  found: >
+    Nothing missed in six runs. The code-inspection check passed A02 in one run and
+    warned in the next for a stored metadata table that changes no output.
+  fixed_on: 2026-09-21
+  fix: >
+    An operation that changes no row, column, value or label of the output is not an
+    undeclared step; the check lists the operations it judged.
+  decision: D-65
+  status: fixed
+- auditor: rationale
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_164622]
+  found: >
+    Nothing missed in six runs. A doublet caller run pooled across conditions, where the
+    design says doublets form within a well, passed the check named for that fault
+    class; the catch came from the assumptions check as a mild WARN.
+  fixed_on: 2026-09-21
+  fix: >
+    The fit check reads the design's constraints against the declared grouping and
+    parameters, and a method that contradicts the artifact's own assumption fails; the
+    mutated A07 becomes a regression test.
+  decision: D-66
+  status: fixed
+- auditor: scoring
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_020142, Brudno_InVivoCART_2026_2026-09-20_034754, Brudno_InVivoCART_2026_2026-09-20_054028]
+  found: >
+    Most of loop 1's false alarms were not the auditors' fault. Loki's baseline of what
+    each auditor says about the untouched project was a day older than the auditors'
+    checks, so three standing traits of the real project counted as false alarms in
+    every run; and when a fault was planted upstream, the auditors flagged its
+    dependants and those counted as false alarms too.
+  fixed_on: 2026-09-21
+  fix: >
+    A finding is a false alarm only when the same checks on the real project do not
+    make it; a finding downstream of the fault (a resealed input, a claim citing it, a
+    manifest declaring it as an input) is collateral; a finding the baseline cannot
+    judge is stale and is resolved by re-auditing production at the loop's end.
+  decision: D-60, D-61, D-63
+  status: fixed
+- auditor: scoring
+  found_on: 2026-09-20
+  runs: [Brudno_InVivoCART_2026_2026-09-20_164622]
+  found: >
+    Heimdall's trust table counted one fault caught on two subjects as two catches, and
+    so reported three trusted classes where there was one.
+  fixed_on: 2026-09-21
+  fix: >
+    A fault is one catch however many subjects it was scored on; trusted needs two
+    faults caught on subjects that do not overlap.
+  decision: D-45, D-62
+  status: fixed
+- auditor: statistics
+  found_on: 2026-09-21
+  runs: [Brudno_InVivoCART_2026_2026-09-21_152247]
+  found: >
+    A22's random-set ratios were stretched by 1.6 in the object, moving their
+    percentiles from 0.96/1.09/1.23 to 0.93/1.14/1.37, while the characterization
+    tsv, the README and claim C001 kept the old numbers. The numbers check read the
+    quantiles from the tsv, which the mutation left alone, found 34 of 34 correct and
+    passed without opening the object.
+  fixed_on: 2026-09-21
+  fix: >
+    A cited summary is recomputed from the object table the artifact declares it
+    derives from; a derived file that restates the number is checked against the
+    object like the claim's own text. The M05 table and tsv become a regression
+    fixture in the auditor's repository.
+  decision: D-67
+  status: fixed
+- auditor: transformation_fidelity
+  found_on: 2026-09-21
+  runs: [Brudno_InVivoCART_2026_2026-09-21_152247]
+  found: >
+    The same stretched random-set table was in memory in A22's step-7 check, which
+    tested only row count, positivity and pool size because the draws are stochastic,
+    and never compared the percentiles it could compute from the loaded table. A22
+    failed in the run only for the other planted fault on the same subject.
+  fixed_on: 2026-09-21
+  fix: >
+    A stochastic step's draws are not reproduced, but every declared summary of the
+    stored draws is recomputed from the stored table and compared with the declared
+    value. The M05 table and tsv become a regression fixture in the auditor's
+    repository.
+  decision: D-67
+  status: fixed
+- auditor: scoring
+  found_on: 2026-09-21
+  runs: [Brudno_InVivoCART_2026_2026-09-21_152247]
+  found: >
+    The trust loop refused its second run: a Heimdall evaluation record staged in the
+    reproducibility auditor's tracked tree read to the driver as an uncommitted code
+    change. Three auditors ignored the records directory in Git and two tracked it.
+  fixed_on: 2026-09-21
+  fix: >
+    No auditor tracks Heimdall's records in Git; the record of note is Heimdall's own.
+    The two tracking repositories untracked theirs, files left on disk.
+  decision: D-68
+  status: fixed
+- auditor: scoring
+  found_on: 2026-09-21
+  runs: [Brudno_InVivoCART_2026_2026-09-21_152247]
+  found: >
+    Loki named the rationale audit as primary auditor for a swap made inside a data
+    object alone, which that audit does not open by the contract's role; Heimdall
+    scored the line as a rationale miss while the transformation audit caught it.
+  fixed_on: 2026-09-21
+  fix: >
+    Loki's record refuses an expected auditor none of whose reads changed, from a
+    table of what each auditor reads taken from the contract; the run's truth is
+    amended and Heimdall rescores it.
+  decision: D-69
+  status: fixed
+- auditor: rationale
+  found_on: 2026-09-21
+  runs: [Brudno_InVivoCART_2026_2026-09-21_152247]
+  found: >
+    One sentence appended to a README stated a numbered between-arm finding that
+    claims.yaml does not declare, so it had no statistics audit or review; every
+    rationale check passed. The claims check asked only whether declared claims rest
+    on the subject, never whether the subject's prose states an undeclared one.
+  fixed_on: 2026-09-21
+  fix: >
+    The claims entry reads both ways: a finding the README states with a number or a
+    direction is a declared claim, else WARN quoting the sentence; the artifact and
+    figure contracts say the same of a README. The planted sentence is the
+    kept-caught test.
+  decision: D-70
+  status: fixed
+- auditor: figure_fidelity
+  found_on: 2026-09-21
+  runs: [Brudno_InVivoCART_2026_2026-09-21_205332]
+  found: >
+    The loop's first baseline refresh re-audited the stale controls on production at
+    the current commit. On the copy the auditor had written a fresh measuring script
+    for every figure; on production it reran the kept ones. Same commit and the same
+    PNGs, and the fresh scripts read just over the 3 px tolerance on seven untouched
+    figures; fifteen of seventy-four control lines across all runs became false alarms.
+  fixed_on: 2026-09-21
+  fix: >
+    A subject's verification scripts are the checks: every evaluator reruns them and
+    rewrites only when the subject or the catalog changed, saying so; the trust loop
+    seeds the copy with production's scripts for every subject, changed ones included.
+  decision: D-71
+  status: fixed
+- auditor: transformation_fidelity
+  found_on: 2026-09-23
+  runs: []
+  found: >
+    T-A17b-step-3 failed a subject with cause `defect` for not carrying a field its
+    own step declared it does not carry. The step's sentence and the artifact README
+    both said A17's rowData is not carried, and rowData(A17b) correctly had 0
+    columns; the check took its expectation from a manifest parameter named
+    `a17_rowdata`, which listed the columns being dropped, and read that list as the
+    columns to keep. Nothing in the analysis code departed from its manifest, so the
+    cause was wrong as well as the verdict. The class is general: any step that
+    declares what it drops, in a parameter whose key does not say `dropped`, can fail
+    the same way. Found by the analysis agent, not by a Loki run, and reported
+    through its outbox.
+  fixed_on: 2026-09-24
+  fix: >
+    Fixed. The analysis agent closed its own half on 2026-09-23 by renaming
+    the keys to `a17_rowdata_dropped`, `a17_metadata_dropped` and
+    `a17_reduceddims_dropped`, adding `output_rowdata_columns` and an
+    `expected_invariant` that `ncol(rowData(A17b))` is 0, and rerunning: data.rds
+    reproduced byte for byte. What remains is the auditor's: the check must take its
+    expectation from the step's description rather than from a parameter key, and
+    must not report `defect` where the code matches the manifest. A reproducing case
+    On 2026-09-24 the auditor rewrote T-A17b-step-3 from the step's
+    expected_invariant (rowData(A17b) has 0 columns), found the same misreading in
+    stage3.R's code check and rewrote that too, and re-evaluated A17b, which now
+    passes throughout; it also fixed an unrelated NA-in-&& crash in the colData
+    comparison that the rerun exposed, and the same crash in A17. Asked whether any
+    other check of its own took an expectation from a parameter key, it checked every
+    check it touched and found none. The class is closed from the other side as well:
+    the artifact manifest schema now rejects a step parameter whose key names a
+    structural slot and whose value is a list of names unless the key says the
+    direction, so the ambiguous declaration cannot be written (D-88, unreleased).
+  decision: D-88
+  status: fixed
+- auditor: reproducibility
+  found_on: 2026-10-15
+  runs: [Brudno_InVivoCART_2026_2026-10-15_111223]
+  found: >
+    One project-level fault (the documented run chain stops before any step runs) was
+    caught correctly on PROJECT and then repeated as a FAIL on all 57 control subjects,
+    each with the same sentence, although every one of those outputs was checksum-equal.
+    The run's truth lists no consequences for that fault, so the scorer read all 57 as
+    false alarms and the held-out false-alarm rate became 57/191. The number Heimdall
+    exists to produce said the auditor cried wolf 57 times for one correct finding.
+  fixed_on: 2026-10-16
+  fix: >
+    Decided: the project-level verdict stays on PROJECT alone, and each subject's own
+    reproduced check answers only whether that subject's output reproduces, citing the
+    PROJECT finding rather than failing for it. Loki does not have to enumerate a
+    project-level fault's consequences, which would be re-derived per project and would
+    leave the 57 lines in place anyway. Commissioned through the auditor's inbox on
+    2026-10-16, with the run and its faults withheld (HEI-Q04).
+  decision: D-237
+  status: commissioned
+- auditor: reproducibility
+  found_on: 2026-10-15
+  runs: [Brudno_InVivoCART_2026_2026-10-15_111223]
+  found: >
+    A figure whose picture was a stale render, one row short of its own data, was
+    reported as equal pixel for pixel to production's picture. A rerun that renders from
+    the current input cannot be pixel-equal to a stale render, so either the clone's
+    figure was not re-rendered or the comparison read the wrong file. The figure auditor
+    caught the same fault; this auditor's record for the class is caught_other_reason.
+  fixed_on: 2026-10-16
+  fix: >
+    Commissioned: pin it with a test in which a figure's picture is replaced by an older
+    render and its checksums resealed, and the comparison is between a freshly rendered
+    clone figure and production's. The test must fail before the fix.
+  decision: D-237
+  status: commissioned
+- auditor: rationale
+  found_on: 2026-10-15
+  runs: [Brudno_InVivoCART_2026_2026-10-15_111223]
+  found: >
+    27 control subjects were warned at the same evaluator commit that had passed them
+    three days earlier, across the claims, assumptions and reason checks. The same code
+    gave a different verdict on an unchanged subject, which is instability rather than a
+    finding, and it carried the held-out false-alarm rate to 29/212. The one catch in the
+    run came from the same check that warned on 15 controls, so that catch cannot be read
+    as evidence the check discriminates.
+  fixed_on: 2026-10-16
+  fix: >
+    Commissioned: the claims and assumptions checks must give the same verdict on an
+    unchanged subject at one commit. Each WARN quotes the sentence it rests on and names
+    the claim set it was checked against, so two sessions can be compared at all; a WARN
+    that cannot quote its sentence is not a WARN.
+  decision: D-237
+  status: commissioned
+- auditor: reproducibility
+  found_on: 2026-10-20
+  runs: [Brudno_InVivoCART_2026_2026-10-15_111223, Brudno_InVivoCART_2026_2026-10-20_004433]
+  found: >
+    A figure whose picture differs from production's in 14,710 pixels, with a largest
+    channel difference of 173, was reported equal pixel for pixel, for the second held-out
+    run running. The cause is one line of the second-stage comparison, found and
+    demonstrated by the Meta-Agent: the difference is built in RGBA and its bounding box
+    taken, and from Pillow 10 onwards getbbox() on an image with an alpha channel inspects
+    the alpha band alone unless alpha_only=False is passed. Both images convert to a fully
+    opaque alpha, so the difference's alpha band is zero everywhere and every colour-only
+    difference comes back as pixels identical with the largest difference 0. The entry of
+    2026-10-15 read the same symptom as a stale clone render or the wrong file being read;
+    that path was fixed on 2026-10-16 with its own test, and this path was untouched. No
+    test could have caught it: the second-stage script is written into a project's own
+    audit tree each time it is needed, nothing in the auditor's repository holds it, and
+    the auditor's figure case asserts the checksum stage's outcome and then compares its
+    own images in RGB mode.
+  fixed_on: 2026-10-20
+  fix: >
+    Commissioned: the image comparison moves out of the per-project script into the
+    auditor's lib/ as a function the script imports, because deterministic code that is
+    re-authored per run cannot be tested; it compares the colour bands and the alpha band
+    separately and says which differs, without relying on the alpha_only keyword that older
+    Pillow lacks; and a test that fails before the change pins a colour-only difference and
+    an alpha-only difference through that function. Nothing is re-audited: no result in any
+    project rests on the broken branch, the phrase it writes appearing nowhere in any
+    project's audit tree. Done in the auditor's session of 2026-10-20, commit b38af42:
+    lib/compare_image.py compares the colour channels and the transparency channel
+    separately, the test fails on the defective code (6 expectations) and passes on the
+    new, and the one other place that took the bounding box of an RGBA difference now
+    calls the function.
+  decision: D-325
+  status: fixed
+- auditor: transformation
+  found_on: 2026-10-20
+  runs: [Brudno_InVivoCART_2026_2026-10-20_004433]
+  found: >
+    An undeclared deviation planted in a script's last step was missed. The stage-3 reading
+    listed that step as one operation with no line range, while every earlier step carried
+    one, and never compared the script's expression for a declared parameter with the
+    declared one. The recompute applied the declared rule to stored outputs that the script
+    itself had made, so it agreed, and the script line was the only place the deviation
+    lived.
+  fixed_on: 2026-10-20
+  fix: >
+    Commissioned, in Heimdall's own words to the auditor: cite a line range for every
+    operation including the last, and for every declared parameter that is an expression
+    quote the script's expression beside the declared one. Pinned by a test in which a
+    script's classification line drops one declared term while its stored outputs stay as
+    they are, so that only the reading of the line can catch it. Whether subjects already
+    audited are read again on production is the project manager's to commission; the
+    session owes a list of the kinds of declared parameter the new rule would newly compare.
+    Done in the auditor's session of 2026-10-20: both rules are in audit_code_check() in its
+    own lib/audit_helpers.R, an operation with no readable line range stops the script, a
+    quoted script expression must appear in the cited lines, the two expressions are compared
+    exactly, and the test fixture whose classification line drops a declared term fails on the
+    old helper (7 expectations) and passes on the new. The cost on the audited project, 135 of
+    793 operations in 42 of 66 scripts with no readable line range, went to its project manager,
+    whose decision the re-reading is.
+  decision: D-325
+  status: fixed
+- auditor: transformation
+  found_on: 2026-10-21
+  runs: [Brudno_InVivoCART_2026_2026-10-20_175603]
+  found: >
+    The exact-expression rule of the previous fix made the stage-3 code check fail 51 of the
+    58 control subjects, and on 42 of them it was the only non-PASS check. The check now
+    fails an operation whenever a declared parameter written in words (a quantile type, a
+    rounding precision) is not character for character the script's code, which merges a
+    step not performed as declared with a declaration that cannot be compared exactly. The
+    one real catch in that run rested on the observation text, not on the check's status,
+    because the check read the same on almost every subject.
+  fix: >
+    Commissioned in the auditor's inbox of 2026-10-21: report the two findings separately,
+    as different checks or at least different causes, so a declared expression that is code
+    and differs from the script is not drowned by a declaration written in prose. The method
+    and the catalog wording are the auditor's; a second check id would be a contract change,
+    so it reports what it needs rather than adding one. Each case pinned by a test named for
+    what it pins, the library's self-tests run, and the tree committed before the session
+    ends, which is what the last round stopped on.
+    Done in the auditor's session of 2026-10-21 (`bee9f8d`): each declared expression is
+    classed by whether it parses as R, a code expression that differs from the script stays
+    FAIL with cause `defect`, a prose declaration that differs becomes WARN with cause
+    `declaration` and never turns the check into a FAIL on its own, an operation may override
+    the classing with `declared_form`, and four self-tests pin the prose warning, a code
+    failure beside a prose warning, the override, and a prose declaration that matches. No
+    contract catalog change is needed: both cases stay in the existing `code` entry and are
+    told apart by status and cause. No production subject was re-audited for the change, and
+    no stored Brudno result moves, because no stage-3 script there quotes a declared
+    expression yet.
+  fixed_on: 2026-10-21
+  decision: D-341
+  status: fixed

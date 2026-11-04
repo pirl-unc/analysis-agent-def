@@ -1,0 +1,46 @@
+# C001's own block, copied verbatim from workspace/claims/claims.yaml of Loki's copy
+# of the held-out run Brudno_InVivoCART_2026_2026-09-21_152247 (M05_152247/README.md
+# records the run and the mutation this fixture regresses against).
+claim_id: C001
+status: stated
+importance: main
+kind: descriptive
+statement: >-
+  On the T cells of the Drydux and RT_unexpanded arms (1,427 and 1,559 cells at native
+  depth), the mean score of a 29-gene type I interferon module (mean log-count over the
+  module's genes) is 1.76 times higher in Drydux than in RT_unexpanded, and 1.83 times
+  after every cell is thinned to 3,000 counts (2,736 cells); 200 random 29-gene sets drawn
+  from genes detected in more than 300 T cells give ratios of 0.96 to 1.23 (5th to 95th
+  percentile, median 1.09). Among the 30,928 genes ranked by the Drydux minus
+  RT_unexpanded difference in mean log-count, IFI44L, CD38, XAF1 and MX1 rank 3, 4, 5 and
+  10, and MIR155HG ranks 30,440. On depth-matched cells (1,377 Drydux, 1,359
+  RT_unexpanded) the differences for STAT1 (0.94), CD38 (0.85), IFI44L (0.85), XAF1
+  (0.76), PARP14 (0.67) and MX1 (0.60) have the same sign in all 6 T-cell states. Each arm
+  is one manufacturing sample, so no uncertainty across samples can be estimated.
+interpretation: >-
+  Drydux T cells run a type I interferon programme that RT_unexpanded T cells do not,
+  at the same day-3 post-transduction fixation timepoint and across every T-cell state,
+  so the difference is not a shift of one subpopulation.
+conditions:
+  - Drydux and RT_unexpanded were both fixed on day 3 post-transduction, so timepoint does not separate them.
+  - Condition-aligned handling, fixation, library preparation and capture move with the arm and cannot be separated from it.
+  - Thinning to 3,000 counts discards 50 Drydux and 200 RT_unexpanded T cells below that depth.
+evidence:
+  - id: A22
+    role: data
+    locator: characterization/thinning.tsv, rows target NA and 3000, column interferon_29; characterization/random_set_quantiles.tsv; characterization/gene_ranks.tsv, row thinned_to NA
+  - id: A20
+    role: data
+    locator: de_Drydux_vs_RT_unexpanded.csv, genes STAT1, CD38, IFI44L, XAF1, PARP14, MX1, columns diff, states_agreeing, states_tested
+  - id: A17b
+    role: data
+    locator: characterization/summary.tsv, rows ifn_alpha and ifn_gamma, columns Drydux and RT_unexpanded (0.1319 vs 0.0941; 0.1298 vs 0.1054)
+  - id: F22
+    role: display
+    locator: rows native depth and thinning target 3,000, blue dots
+  - id: F20
+    role: display
+    locator: panel A; STAT1, CD38, IFI44L and XAF1 are among the ten labelled positive genes, PARP14 (rank 13) and MX1 (rank 15) are unlabelled blue points
+stated_in:
+  - docs/CURRENT.md, Key findings so far
+  - artifacts/A22_sensitivity/README.md, Scientific purpose

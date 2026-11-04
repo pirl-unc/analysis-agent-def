@@ -1,0 +1,16 @@
+run_id: Brudno_InVivoCART_2026_2026-10-15_111223
+set: held_out
+auditor: statistics
+auditor_commit: 5b3b6df11b9fa30583828544ad67f8d2deae0892
+scored_at: 2026-10-15T14:57:51+0000
+heimdall_commit: 4e4dff9a98817025e50cf88732c95fcea17685e7
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.55
+outcomes:
+- mutation_id: M01
+  class: claim_magnitude_mismatch
+  severity: major
+  role: primary
+  outcome: caught
+  commit: 5b3b6df11b9fa30583828544ad67f8d2deae0892
+regression_candidates: []

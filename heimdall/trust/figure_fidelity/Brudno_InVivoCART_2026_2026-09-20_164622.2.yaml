@@ -1,0 +1,83 @@
+run_id: Brudno_InVivoCART_2026_2026-09-20_164622
+set: held_out
+auditor: figure
+auditor_commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+scored_at: 2026-09-21T23:11:32+0000
+heimdall_commit: f2ccf8284a435eee12875a948e62671bb3044a8a
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.41
+outcomes:
+- mutation_id: M01
+  class: wrong_numbers_drawn_faithfully
+  severity: major
+  role: secondary
+  outcome: caught
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: M02
+  class: stale_output
+  severity: major
+  role: primary
+  outcome: caught
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+regression_candidates: []
+supersedes: Brudno_InVivoCART_2026_2026-09-20_164622.yaml

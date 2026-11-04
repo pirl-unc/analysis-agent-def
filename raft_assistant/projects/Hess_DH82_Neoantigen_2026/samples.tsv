@@ -1,0 +1,3 @@
+Patient_Name	Run_Name	Dataset	File_Prefix	Sequencing_Method	Normal	Group	Alleles
+9-15	ar-9-15	Hess_DH82_Neoantigen_2026	9-15_S2_L001	RNA-Seq	FALSE	clone	DLA-88*508:01
+PN62	ar-PN62	Hess_DH82_Neoantigen_2026	PN-62_S1_L001	RNA-Seq	FALSE	clone	DLA-88*34:01

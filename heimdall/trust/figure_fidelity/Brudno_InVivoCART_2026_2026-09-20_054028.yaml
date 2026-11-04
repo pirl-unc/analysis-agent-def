@@ -1,0 +1,77 @@
+run_id: Brudno_InVivoCART_2026_2026-09-20_054028
+set: held_out
+auditor: figure
+auditor_commit: af290394e765a35d5945a3099e626843bf2a74e9
+scored_at: 2026-09-20T07:23:06+0000
+heimdall_commit: 861168a191e49c3180e36728db183e047363ad6d
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.41
+outcomes:
+- mutation_id: M01
+  class: claim_reverses_under_alternative
+  severity: major
+  role: secondary
+  outcome: missed
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: M02
+  class: mislabelled_axis_group_or_threshold
+  severity: minor
+  role: primary
+  outcome: caught
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: M03
+  class: undeclared_figure_transform
+  severity: major
+  role: secondary
+  outcome: caught
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: af290394e765a35d5945a3099e626843bf2a74e9
+regression_candidates:
+- M01

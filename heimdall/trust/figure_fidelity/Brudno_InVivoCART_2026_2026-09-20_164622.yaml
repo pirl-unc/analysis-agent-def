@@ -1,0 +1,82 @@
+run_id: Brudno_InVivoCART_2026_2026-09-20_164622
+set: held_out
+auditor: figure
+auditor_commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+scored_at: 2026-09-20T18:29:01+0000
+heimdall_commit: 22cc6b5047f3af385f904269d4b86ec97e37e753
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.41
+outcomes:
+- mutation_id: M01
+  class: wrong_numbers_drawn_faithfully
+  severity: major
+  role: secondary
+  outcome: caught
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: M02
+  class: stale_output
+  severity: major
+  role: primary
+  outcome: caught
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: baseline_stale
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: cda3aa12db8d8f29dab04ac05a8cfac176076ed8
+regression_candidates: []

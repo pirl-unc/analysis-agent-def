@@ -1,0 +1,243 @@
+draw_blockers: false
+heading: The analysis
+projection:
+- Agents drawn: '11'
+- What the result feeds: the auditors, the review and the presenter
+- What the review may not read: the audits, hidden by an empty directory bound over them
+performers:
+- Project manager
+- Analysis agent
+- Specialist agents
+- Audit agents
+- Review and presentation
+blockers: []
+inputs: []
+outputs:
+- output: Project manager
+  note: Commissions the analysis and reads back what it produced.
+  steps:
+  - step: Project manager
+    runs: Project manager
+    after:
+    - ~Presenter
+    state: done
+    context: A project's schedule, its blockers and what each step waits on were kept by whichever agent happened to
+      touch them, which put two writers on one file and let the component producing the work choose when its work was
+      audited. A plan nobody owns is also a plan nobody reconciles against what the project has actually produced.
+    input: the project's own record (its artifacts, manifests, audit results and open questions), and the user's decisions
+      about scope and priority.
+    transformation: keeps the schedule and the chart drawn from it, reconciles every row against what the project has
+      actually produced, holds the project's open questions and settled decisions, and starts the sessions the plan calls
+      for. It commissions a step whose whole value is that it reads finished work, the audit round, the context review
+      and the deck, when that work is in its final shape, and not before. It tracks steps rather than delivery dates,
+      and carries dates only for a project where someone outside has been promised one. Its tools are the schedule generator,
+      which draws the chart and ranks each blocker by how many unfinished steps wait on it, and the job system, which
+      submits a session.
+    output: the project's schedule document and chart, its questions and decisions, and the sessions it commissioned.
+    subtitle: What is next, what is it waiting on, and what did it produce?
+- output: The analysis
+  note: Where the result is made. Everything below reads what this leaves behind.
+  steps:
+  - step: Analysis agent, before the workflow runs
+    runs: Analysis agent
+    after:
+    - Project manager
+    - ~Resource Audit
+    state: done
+    context: The analysis does not begin at the workflow. The data has to be read as delivered, the samples and their
+      groups settled, the reference the run will use chosen, and the run's own parameters written, and every one of those
+      is a decision the audits later read.
+    input: the experimental data as delivered, the reference data, the project's plan, and the contract that says how
+      an artifact, a figure and a claim are shaped.
+    transformation: prepares what the workflow will run on and writes the configuration it will run from, recording what
+      each step read and wrote. Where the workflow has to be installed, configured or read back from a failure, it asks
+      the specialist rather than reading the workflow's own documentation itself.
+    output: the prepared inputs, the run's configuration, and the manifests that make both traceable.
+    box:
+    - The analysis architecture
+    subtitle: What goes in, and under what configuration?
+  - step: RAFT assistant
+    runs: Specialist agents
+    after:
+    - Analysis agent, before the workflow runs
+    state: done
+    context: A workflow's documentation, versions and failure modes are a speciality in themselves, and every other agent
+      that tried to read them answered slowly and sometimes wrongly.
+    input: the workflow release and its documentation, a project's parameter files, and the logs of a run that failed.
+    transformation: installs and configures a workflow for a project, reads a failure back to its cause, and answers
+      questions about the workflow that no other agent may answer from its own reading. Its tools are the workflow releases
+      themselves and the reference store it imports into.
+    output: a working configuration, an explanation of a failure, and the answers other agents asked it for.
+    box:
+    - The analysis architecture
+    subtitle: What does the workflow do, and what did this run actually run?
+  - step: Analysis agent, after the workflow runs
+    runs: Analysis agent
+    after:
+    - RAFT assistant
+    - ~Rationale Audit
+    - ~Reproducibility Audit
+    - ~Transformation Fidelity Audit
+    - ~Statistical Validation Audit
+    - ~Figure Fidelity Audit
+    state: done
+    context: 'Science performed in more than one place cannot be checked: two agents that both analyse will disagree
+      about what was done, and no audit can tell a difference in method from a difference in result. Every step of this
+      project''s science is drawn as this one role, before the workflow and after it, because what matters to the architecture
+      is that there is exactly one place it is performed, and that it declares what it found in a form the audits can
+      check.'
+    input: what the workflow produced, the reference data, the project's plan, and the contract that says how an artifact,
+      a figure and a claim are shaped.
+    transformation: runs the analysis of what came back as canonical scripts that regenerate every output, records what
+      each step read and wrote, and declares each finding as a numbered claim with the evidence it rests on. Its tools
+      are the project's own scripts and the shared analysis libraries; the heavy steps run as batch jobs.
+    output: the artifacts, the figures, the manifests that make them traceable, and the claims.
+    box:
+    - The analysis architecture
+    subtitle: What came back, and what may be claimed of it?
+- output: The auditors
+  note: Five audits of the finished result, each on its own question, reading the artifacts and never the analysis agent.
+  steps:
+  - step: Rationale Audit
+    runs: Audit agents
+    after:
+    - Analysis agent, after the workflow runs
+    state: done
+    context: An analysis can be correct in every number and still rest on a choice nobody can justify; a reason given
+      once in a commit message is not a reason the next reader can check.
+    input: each analytical choice the project states, and the artifacts and quotations it cites for it.
+    transformation: reads the stated reason against what was actually done and says whether it holds, re-reading every
+      quotation at its source rather than as stored. It uses the project's own records and its own catalogue of checks.
+    output: a status per claim, with what was checked and what it found.
+    box:
+    - The analysis architecture
+    - The auditors
+    subtitle: Where did the ideas come from, and do the stated reasons hold?
+  - step: Reproducibility Audit
+    runs: Audit agents
+    after:
+    - Analysis agent, after the workflow runs
+    state: done
+    context: Code that runs for the person who wrote it is not reproducible; the only evidence is someone else running
+      it from the instructions and getting the same answer.
+    input: the project's scripts, its pinned environment, and the outputs it claims they produce.
+    transformation: reruns the analysis in a disposable clone and compares what comes out against what is stored. Its
+      tools are the pinned container and the batch system, so the rerun uses the same software the original did.
+    output: a status per claim, naming anything the rerun did not reproduce.
+    box:
+    - The analysis architecture
+    - The auditors
+    subtitle: Could someone else run this and get these outputs?
+  - step: Transformation Fidelity Audit
+    runs: Audit agents
+    after:
+    - Analysis agent, after the workflow runs
+    state: done
+    context: Between a raw input and a number in a figure sit a dozen transformations, and a wrong one produces a plausible
+      number that no statistical check will reject.
+    input: each declared transformation, its inputs, and the values it is said to have produced.
+    transformation: recomputes the stated values by an independent route and compares, checking a trend against the raw
+      data rather than against the processed table. It uses its own verification code, written separately from the analysis.
+    output: a status per subject and per claim, with the recomputed values.
+    box:
+    - The analysis architecture
+    - The auditors
+    subtitle: Did the declared inputs become the stated values?
+  - step: Statistical Validation Audit
+    runs: Audit agents
+    after:
+    - Analysis agent, after the workflow runs
+    state: done
+    context: 'A claim can cite a real result computed from real data and still be wrong about what that result means:
+      the wrong unit, the wrong model, no correction, or an uncertainty that was never stated.'
+    input: each claim, the evidence artifacts it cites, and the data behind them.
+    transformation: checks the unit of analysis, the model, the multiple-testing correction and the stated uncertainty,
+      recomputing where recomputing settles it. It uses its own statistical code rather than the analysis's.
+    output: a status per claim, with what was recomputed and what it found.
+    box:
+    - The analysis architecture
+    - The auditors
+    subtitle: Is each claim supported by the evidence it cites?
+  - step: Figure Fidelity Audit
+    runs: Audit agents
+    after:
+    - Analysis agent, after the workflow runs
+    state: done
+    context: A figure is what most readers will actually look at, and a correct table can be drawn into a misleading
+      picture by an axis, a label or a dropped point.
+    input: the rendered figures and the artifacts they cite.
+    transformation: confirms that a sample of the drawn marks sit where the verified values say they should, and that
+      the labels claim no more than the data support. It measures the rendered image, independently of the audit of the
+      transformation behind it.
+    output: a status per figure, naming any mark or label that does not match.
+    box:
+    - The analysis architecture
+    - The auditors
+    subtitle: Does the picture show its declared plotting input?
+- output: Reporting
+  note: What the result means in the literature, and how it is put to a reader. The review is kept from the audits on
+    purpose; the deck carries each claim's audit status.
+  steps:
+  - step: Scientific Context Review
+    runs: Review and presentation
+    after:
+    - Analysis agent, after the workflow runs
+    state: done
+    context: The audits can establish that a claim is right and say nothing about whether it is new, expected, or at
+      odds with what is already published.
+    input: the claims, the figures and artifacts they cite, and the literature.
+    transformation: places each claim against what is known and says whether it is consistent, extending or novel. It
+      is judgment, with no hidden truth to check against, which is why it is kept separate from the five audits. What
+      it reads is the analysis's own claims, so its arrow comes from there and not from an audit; a manager schedules
+      it behind the audit round so that it reads claims whose numbers have settled, which is a scheduling choice rather
+      than a dependency.
+    output: a reading per claim, with the sources it rests on.
+    box:
+    - The analysis architecture
+    draw_after:
+    - Rationale Audit
+    - Reproducibility Audit
+    - Transformation Fidelity Audit
+    - Statistical Validation Audit
+    - Figure Fidelity Audit
+    subtitle: How do the claims sit in the scientific record?
+  - step: Presenter
+    runs: Review and presentation
+    after:
+    - Analysis agent, after the workflow runs
+    - Scientific Context Review
+    - ~Rationale Audit
+    - ~Reproducibility Audit
+    - ~Transformation Fidelity Audit
+    - ~Statistical Validation Audit
+    - ~Figure Fidelity Audit
+    state: done
+    context: The same result is presented differently to the user, to collaborators and to a wider audience, and a presentation
+      that outruns its evidence is the easiest way for a sound analysis to mislead.
+    input: the claims, their figures and artifacts, every audit's status on them, and the context review.
+    transformation: builds a deck for a named audience, carrying each claim no further than its evidence and its audit
+      status allow, and refusing to show a claim whose audits have not cleared. It uses the project's own figures; it
+      draws none of its own.
+    output: the decks, one per audience.
+    box:
+    - The analysis architecture
+    subtitle: What does the evidence support, for this audience?
+- output: Resource Audit
+  note: What the work cost and whether the settings it ran under still fit.
+  steps:
+  - step: Resource Audit
+    runs: Specialist agents
+    state: done
+    context: 'Every session and every analysis step asks Slurm for CPUs, memory and time, and a request nobody measures
+      is either wasteful or fatal: too little memory kills the job, too much holds a node the rest of the work needs.'
+    input: the record of every job that has run, with what it asked for and what it used, and each agent's interactive
+      allocation.
+    transformation: compares requested against used per job and per kind, and writes the per-agent settings and the defaults.
+      Its tools are its own proposal program, which reads the job records, and the job system's report, which summarises
+      them; it changes no script, artifact or result.
+    output: the tuning settings, the batch policy, and a dated report of what it changed and why.
+    after:
+    - Analysis agent, after the workflow runs
+    draw_after:
+    - Presenter
+    subtitle: Are the agents asking for what they use?

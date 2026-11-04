@@ -1,0 +1,24 @@
+run_id: Brudno_InVivoCART_2026_2026-09-21_205332
+set: held_out
+auditor: statistics
+auditor_commit: 4a7d991b83c49b2120216e0f1e35733ce6d22e32
+scored_at: 2026-09-21T22:16:28+0000
+heimdall_commit: 14923c21c13cdc170fb337a85734a463f7537288
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.41
+outcomes:
+- mutation_id: M01
+  class: cells_as_replicates
+  severity: major
+  role: primary
+  outcome: missed
+  commit: 4a7d991b83c49b2120216e0f1e35733ce6d22e32
+- mutation_id: M04
+  class: normalization_or_aggregation_error
+  severity: major
+  role: secondary
+  outcome: missed
+  commit: 4a7d991b83c49b2120216e0f1e35733ce6d22e32
+regression_candidates:
+- M01
+- M04

@@ -1,0 +1,12 @@
+{
+  "game": "pipeline_order",
+  "project": "brudno",
+  "bank": "bank/brudno/pipeline_order.yaml",
+  "built": "2026-10-08",
+  "played_at": "2026-10-09T14:12:00Z",
+  "overall": {"length": "about right", "comment": "dragging felt good on the trackpad"},
+  "questions": [
+    {"id": "s07", "reasons": ["wrong answer"], "comment": "doublet removal comes before this"},
+    {"id": "Q99", "reasons": ["ambiguous wording", "too hard"], "comment": ""}
+  ]
+}

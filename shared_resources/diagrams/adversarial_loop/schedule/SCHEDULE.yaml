@@ -1,0 +1,170 @@
+draw_blockers: false
+heading: The adversarial loop
+projection:
+- Agents drawn: '9'
+- Loops: '1: Heimdall to Meta-Agent to the auditors'
+performers:
+- Analysis agent
+- Adversarial pair
+- Audit agents
+- Meta-Agent
+blockers: []
+inputs: []
+outputs:
+- output: Step 1. The analysis the loop tests
+  note: The analysis agent writes the artifacts, figures and claims. Everything after this step exists to find out whether
+    the auditors would notice a fault in them.
+  steps:
+  - step: Analysis agent
+    runs: Analysis agent
+    after: []
+    state: done
+    context: 'The loop starts from the analysis as the analysis agent leaves it: the artifacts, figures and claims that
+      the real audits judge. Loki copies it, so the analysis agent does not take part again until the next run.'
+    input: what the workflow produced, the reference data, the project's plan, and the contract that says how an artifact,
+      a figure and a claim are shaped.
+    transformation: runs the analysis of what came back as canonical scripts that regenerate every output, records what
+      each step read and wrote, and declares each finding as a numbered claim with the evidence it rests on. Its tools
+      are the project's own scripts and the shared analysis libraries; the heavy steps run as batch jobs.
+    output: the artifacts, the figures, the manifests that make them traceable, and the claims.
+    subtitle: What came back, and what may be claimed of it?
+- output: Step 2. Faults planted in a copy
+  note: Loki plants realistic errors in a disposable copy and keeps a private record of what it planted.
+  steps:
+  - step: Loki
+    runs: Adversarial pair
+    after:
+    - Analysis agent
+    state: done
+    context: An audit that passes everything looks exactly like an audit that checks nothing, and no amount of reading
+      the auditors' code distinguishes them.
+    input: a clean snapshot of the project.
+    transformation: plants realistic errors in a disposable copy and keeps a private record of what it planted, then
+      has the audits run against that copy without being told. Its tools are the project's own scripts and the job system.
+    output: a copy of the project with realistic faults hidden in it, handed to the five audits without telling them,
+      and a private record of what was hidden.
+    subtitle: If I hide a realistic error, does the audit system catch it?
+- output: Step 3. The auditors run on the copy
+  note: The same five auditors that judge the real analysis work on the copy without being told it holds faults.
+  steps:
+  - step: Rationale Audit, on the copy
+    runs: Audit agents
+    after:
+    - Loki
+    - ~Meta-Agent
+    state: done
+    context: An auditor that passes everything reads exactly like one that checks nothing, and nothing in its own findings
+      tells the two apart. An analysis can be correct in every number and still rest on a choice nobody can justify;
+      a reason given once in a commit message is not a reason the next reader can check.
+    input: the copy Loki made, with faults hidden in it, handed over as though it were the real analysis.
+    transformation: reads the stated reason against what was actually done and says whether it holds, re-reading every
+      quotation at its source rather than as stored. It uses the project's own records and its own catalogue of checks.
+    output: the same statuses it writes on the real analysis, which Heimdall scores against what was planted.
+    box:
+    - The auditors, on the copy
+    subtitle: Where did the ideas come from, and do the reasons hold?
+  - step: Reproducibility Audit, on the copy
+    runs: Audit agents
+    after:
+    - Loki
+    - ~Meta-Agent
+    state: done
+    context: An auditor that passes everything reads exactly like one that checks nothing, and nothing in its own findings
+      tells the two apart. Code that runs for the person who wrote it is not reproducible; the only evidence is someone
+      else running it from the instructions and getting the same answer.
+    input: the copy Loki made, with faults hidden in it, handed over as though it were the real analysis.
+    transformation: reruns the analysis in a disposable clone and compares what comes out against what is stored. Its
+      tools are the pinned container and the batch system, so the rerun uses the same software the original did.
+    output: the same statuses it writes on the real analysis, which Heimdall scores against what was planted.
+    box:
+    - The auditors, on the copy
+    subtitle: Could someone else run this and get these outputs?
+  - step: Transformation Fidelity Audit, on the copy
+    runs: Audit agents
+    after:
+    - Loki
+    - ~Meta-Agent
+    state: done
+    context: An auditor that passes everything reads exactly like one that checks nothing, and nothing in its own findings
+      tells the two apart. Between a raw input and a number in a figure sit a dozen transformations, and a wrong one
+      produces a plausible number that no statistical check will reject.
+    input: the copy Loki made, with faults hidden in it, handed over as though it were the real analysis.
+    transformation: recomputes the stated values by an independent route and compares, checking a trend against the raw
+      data rather than against the processed table. It uses its own verification code, written separately from the analysis.
+    output: the same statuses it writes on the real analysis, which Heimdall scores against what was planted.
+    box:
+    - The auditors, on the copy
+    subtitle: Did the declared inputs become the stated values?
+  - step: Statistical Validation Audit, on the copy
+    runs: Audit agents
+    after:
+    - Loki
+    - ~Meta-Agent
+    state: done
+    context: 'An auditor that passes everything reads exactly like one that checks nothing, and nothing in its own findings
+      tells the two apart. A claim can cite a real result computed from real data and still be wrong about what that
+      result means: the wrong unit, the wrong model, no correction, or an uncertainty that was never stated.'
+    input: the copy Loki made, with faults hidden in it, handed over as though it were the real analysis.
+    transformation: checks the unit of analysis, the model, the multiple-testing correction and the stated uncertainty,
+      recomputing where recomputing settles it. It uses its own statistical code rather than the analysis's.
+    output: the same statuses it writes on the real analysis, which Heimdall scores against what was planted.
+    box:
+    - The auditors, on the copy
+    subtitle: Is each claim supported by the evidence it cites?
+  - step: Figure Fidelity Audit, on the copy
+    runs: Audit agents
+    after:
+    - Loki
+    - ~Meta-Agent
+    state: done
+    context: An auditor that passes everything reads exactly like one that checks nothing, and nothing in its own findings
+      tells the two apart. A figure is what most readers will actually look at, and a correct table can be drawn into
+      a misleading picture by an axis, a label or a dropped point.
+    input: the copy Loki made, with faults hidden in it, handed over as though it were the real analysis.
+    transformation: confirms that a sample of the drawn marks sit where the verified values say they should, and that
+      the labels claim no more than the data support. It measures the rendered image, independently of the audit of the
+      transformation behind it.
+    output: the same statuses it writes on the real analysis, which Heimdall scores against what was planted.
+    box:
+    - The auditors, on the copy
+    subtitle: Does the picture show its declared plotting input?
+- output: Step 4. Heimdall scores them and reports to the Meta-Agent
+  note: Heimdall compares what was planted with what each auditor reported and raises a change request against any auditor
+    that failed.
+  steps:
+  - step: Heimdall
+    runs: Adversarial pair
+    after:
+    - Loki
+    - Rationale Audit, on the copy
+    - Reproducibility Audit, on the copy
+    - Transformation Fidelity Audit, on the copy
+    - Statistical Validation Audit, on the copy
+    - Figure Fidelity Audit, on the copy
+    state: done
+    context: Planting faults proves nothing until somebody compares what was planted against what was reported, and says
+      which auditor to change.
+    input: the private manifest of planted faults, and every audit's result on the mutated copy.
+    transformation: matches reported findings to planted faults and classifies each as caught, missed, misclassified
+      or falsely flagged, then raises a change request against the auditor that failed. It uses its own scorecard and
+      the audit results as written.
+    output: the scorecard, one evaluation record in each auditor's own folder, and the change requests.
+    subtitle: Where did the auditors succeed, where did they fail, what should change?
+- output: Step 5. The Meta-Agent changes the auditors
+  note: The Meta-Agent changes the auditor that failed, and the changed auditor runs on the next copy. This is the arrow
+    that returns to step 3.
+  steps:
+  - step: Meta-Agent
+    runs: Meta-Agent
+    after:
+    - ~Heimdall
+    state: done
+    context: An auditor that misses a planted fault is wrong about something, and nobody can say which auditor to change
+      unless somebody holds the design of all five and can change one without disturbing the others.
+    input: Heimdall's change request against the auditor that failed, the scorecard, and the auditor's own rule file
+      and tools.
+    transformation: decides whether the failure is in the auditor's instructions, its tools, the interface it reads or
+      the ownership of the check, then changes that and sends the auditor the change through its inbox. It does not redo
+      the audit or replace Heimdall.
+    output: the changed auditor, which runs on the next copy Loki makes.
+    subtitle: What in the audit system has to change, and where is it enforced?

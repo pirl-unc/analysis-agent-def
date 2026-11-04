@@ -1,0 +1,59 @@
+# Every distribution env/venv must hold, apart from pip and setuptools, at the version the
+# venv of release v0.1.1 held. Generated on 2026-10-10 from v0.1.1's env/pip-freeze.txt
+# (SHA-256 1edd77e0f630a8a6869dae8a2c49dc17919b8e2599d4ab46eca467e282b31d51); not edited.
+# create_dev_clone.sh --release passes it to `pip download` and `pip install` as a
+# constraint, and refuses a venv whose freeze differs from it. pip and setuptools are left
+# out: the venv takes them from the interpreter's ensurepip. The RAFT distribution is left
+# out: the fork-point table pins it.
+annotated-doc==0.0.5
+annotated-types==0.7.0
+anyio==4.12.1
+awscli==1.44.87
+botocore==1.42.97
+certifi==2026.7.22
+cffi==2.0.0
+charset-normalizer==3.5.2
+click==8.1.8
+colorama==0.4.6
+cryptography==50.0.2
+docutils==0.19
+exceptiongroup==1.3.1
+fastapi==0.128.8
+gitdb==4.0.12
+GitPython==3.1.9
+google-api-core==2.30.3
+google-auth==2.50.0
+google-cloud-batch==0.21.0
+google-cloud-core==2.5.1
+google-cloud-storage==2.18.2
+google-crc32c==1.8.0
+google-resumable-media==2.8.2
+googleapis-common-protos==1.75.0
+grpcio==1.80.0
+grpcio-status==1.80.0
+h11==0.16.0
+idna==3.20
+jmespath==1.1.0
+nextflow==23.10.0
+proto-plus==1.27.2
+protobuf==6.33.6
+pyasn1==0.6.4
+pyasn1_modules==0.4.2
+pycparser==2.23
+pydantic==2.13.5
+pydantic_core==2.46.5
+python-dateutil==2.9.0.post0
+python-gitlab==6.5.0
+PyYAML==6.0.3
+requests==2.32.5
+requests-toolbelt==1.0.0
+rsa==4.7.2
+s3transfer==0.16.1
+six==1.17.0
+smmap==5.0.3
+starlette==0.49.3
+typing-inspection==0.4.2
+typing_extensions==4.16.0
+urllib3==1.26.20
+uvicorn==0.39.0
+wget==3.2

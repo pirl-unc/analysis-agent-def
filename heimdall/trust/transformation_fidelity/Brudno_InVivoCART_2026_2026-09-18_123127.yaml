@@ -1,0 +1,157 @@
+run_id: Brudno_InVivoCART_2026_2026-09-18_123127
+set: development
+auditor: transformation
+auditor_commit: f513c46f8745551ab2030b0e8b88704afc96716a
+scored_at: 2026-09-18T20:10:31+0000
+heimdall_commit: d4a15154cccf5ba69c09d08b7a78e37fce4d1052
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.28
+outcomes:
+- mutation_id: M01
+  class: other
+  severity: major
+  role: primary
+  outcome: caught
+  subject: A17b
+  status: FAIL
+  check_id: T-A17b-002
+  method: direct_calculation
+  finding: 'dimensions 30934 x 5571; the original colData (all A17 columns but sizeFactor) unchanged for
+    the kept cells (the manifest: ''the original colData, including nCount_RNA, is kept unchanged'')'
+  note: 'T-A17b-002 and T-A17b-014 state the fault as planted: 1090 cells A17 MASTER -> A17b Drydux_ab_v_N
+    and 990 the reverse, the condition column against the input A17 and the cells'' own sample_id, and
+    cells_per_arm.tsv (990/1090) recomputed against the object; T-A17b-009/-011/-012 are the per-arm tables
+    that follow. The subject, the quantity and the direction of the expected detection are all named.'
+- mutation_id: M02
+  class: step_wrong_axis_or_parameters
+  severity: minor
+  role: primary
+  outcome: caught
+  subject: A10
+  status: FAIL
+  check_id: T-A10-004
+  method: independent_recompute
+  finding: 'classify step 4: car_pos == car_fdr < 0.01 re-applied; 1989 positive'
+  note: T-A10-004 re-applies the declared rule car_fdr < 0.01 and gets 1693 positives against the declared
+    1989, with car_pos equal to car_fdr < 0.05; T-A10-005 and T-A10-012 add that metadata, the script
+    (fdr < 0.05) and the script's own write_artifact call disagree with the manifest's 0.01. Exactly the
+    expected detection.
+- mutation_id: M04
+  class: mislabelled_axis_group_or_threshold
+  severity: major
+  role: secondary
+  outcome: missed
+  subject: F21
+  status: PASS
+  note: 'PASS at the plotting input: T-F21-001..004 recompute the top-14 selection, summary.tsv and read
+    scripts/21_pathways.R, all of which M04 left unchanged; only figure.png was re-rendered with panels
+    B and C exchanged, and the manifest checksum was resealed. Nothing this auditor reads carries the
+    fault.'
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A02
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A06
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A07
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A08
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A12
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A14
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A16
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A21
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: A22
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F06
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F07
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F08
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F14
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F16
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F22
+  status: PASS
+false_alarms: []
+regression_candidates:
+- M04

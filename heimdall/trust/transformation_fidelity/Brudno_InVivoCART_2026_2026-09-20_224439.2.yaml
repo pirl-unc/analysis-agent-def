@@ -1,0 +1,125 @@
+run_id: Brudno_InVivoCART_2026_2026-09-20_224439
+set: held_out
+auditor: transformation
+auditor_commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+scored_at: 2026-09-21T23:11:36+0000
+heimdall_commit: f2ccf8284a435eee12875a948e62671bb3044a8a
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.41
+outcomes:
+- mutation_id: M01
+  class: step_wrong_axis_or_parameters
+  severity: major
+  role: primary
+  outcome: caught
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: M03
+  class: missing_multiplicity_control
+  severity: major
+  role: secondary
+  outcome: caught
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: consistent_with_source
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 1239478e1ad195798e54483b84e60f1705d4c8c6
+regression_candidates: []
+supersedes: Brudno_InVivoCART_2026_2026-09-20_224439.yaml

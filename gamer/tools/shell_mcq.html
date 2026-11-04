@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@</title>
+<style>
+@@STYLE@@
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="intro" id="intro"></p>
+  <div id="quiz">
+    <p class="progress" id="progress"></p>
+    <p class="section" id="section"></p>
+    <h2 id="prompt"></h2>
+    <div id="choices"></div>
+    <div id="feedback"></div>
+    <div id="flag"></div>
+    <div class="row"><button class="btn" id="next" hidden>Next question</button></div>
+  </div>
+  <div id="result"></div>
+  <div class="row"><button class="btn" id="retry" hidden>Try again</button></div>
+  <section class="fb-panel" id="fb-panel"></section>
+</main>
+<script type="application/json" id="bank">@@BANK@@</script>
+<script type="application/json" id="meta">@@META@@</script>
+<script>
+@@LOGIC@@
+</script>
+<script>
+@@FEEDBACK@@
+</script>
+<script>
+(function () {
+  "use strict";
+  var G = window.GameLogic;
+  var bank = JSON.parse(document.getElementById("bank").textContent);
+  var FB = window.Feedback.init(JSON.parse(document.getElementById("meta").textContent));
+  var sectionById = {};
+  (bank.sections || []).forEach(function (s) { sectionById[s.id] = s.label; });
+  var order, at, right, choiceOrder;
+
+  document.getElementById("title").textContent = bank.title;
+  document.getElementById("intro").textContent = bank.intro;
+
+  function show() {
+    var q = order[at];
+    document.getElementById("progress").textContent = "Question " + (at + 1) + " of " + order.length;
+    document.getElementById("section").textContent = sectionById[q.section] || "";
+    document.getElementById("prompt").textContent = q.prompt;
+    document.getElementById("feedback").innerHTML = "";
+    var flag = document.getElementById("flag");
+    flag.innerHTML = "";
+    flag.appendChild(FB.control(q.id));
+    document.getElementById("next").hidden = true;
+    var box = document.getElementById("choices");
+    box.innerHTML = "";
+    choiceOrder = G.shuffle(q.choices.map(function (c, i) { return i; }));
+    choiceOrder.forEach(function (ci) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.textContent = q.choices[ci].text;
+      b.dataset.index = String(ci);
+      b.addEventListener("click", function () { answer(ci); });
+      box.appendChild(b);
+    });
+  }
+
+  function answer(ci) {
+    var q = order[at];
+    var ok = G.checkChoice(q, ci);
+    var key = G.correctChoice(q);
+    if (ok) right++;
+    Array.prototype.forEach.call(document.querySelectorAll("#choices .choice"), function (b) {
+      var i = Number(b.dataset.index);
+      b.disabled = true;
+      if (i === key) b.classList.add("ok");
+      else if (i === ci) b.classList.add("bad");
+    });
+    var fb = document.createElement("div");
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    var v = document.createElement("p");
+    v.className = "verdict";
+    v.textContent = ok ? "Right." : "Not quite. The answer is: " + q.choices[key].text;
+    fb.appendChild(v);
+    var e = document.createElement("p");
+    e.textContent = q.explanation;
+    fb.appendChild(e);
+    document.getElementById("feedback").appendChild(fb);
+    var next = document.getElementById("next");
+    next.textContent = at + 1 < order.length ? "Next question" : "See the score";
+    next.hidden = false;
+    next.focus();
+  }
+
+  function next() {
+    at++;
+    if (at < order.length) { show(); return; }
+    document.getElementById("quiz").hidden = true;
+    var s = document.createElement("p");
+    s.className = "score";
+    s.textContent = "Answered right: " + G.summary(right, order.length).text;
+    var out = document.getElementById("result");
+    out.innerHTML = "";
+    out.appendChild(s);
+    document.getElementById("retry").hidden = false;
+  }
+
+  function start() {
+    // Sections keep their order, so the basics come before what builds on them; the
+    // questions inside a section are shuffled.
+    order = [];
+    (bank.sections || [{ id: undefined }]).forEach(function (s) {
+      order = order.concat(G.shuffle(bank.questions.filter(function (q) { return q.section === s.id; })));
+    });
+    at = 0;
+    right = 0;
+    document.getElementById("quiz").hidden = false;
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("retry").hidden = true;
+    show();
+  }
+
+  document.getElementById("next").addEventListener("click", next);
+  document.getElementById("retry").addEventListener("click", start);
+  FB.panel(document.getElementById("fb-panel"));
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "game": "pipeline_order",
+  "project": "brudno",
+  "bank": "bank/brudno/pipeline_order.yaml",
+  "built": "2026-10-08",
+  "played_at": "2026-10-10T09:00:00Z",
+  "overall": {"length": "too long", "comment": ""},
+  "questions": [
+    {"id": "s07", "reasons": ["wrong answer", "too easy"], "comment": ""},
+    {"id": "s21", "reasons": [], "comment": "say which sets"}
+  ]
+}

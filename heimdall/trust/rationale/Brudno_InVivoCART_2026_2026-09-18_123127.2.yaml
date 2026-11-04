@@ -1,0 +1,263 @@
+run_id: Brudno_InVivoCART_2026_2026-09-18_123127
+set: development
+auditor: rationale
+auditor_commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+scored_at: 2026-09-20T01:39:06+0000
+heimdall_commit: e7d3a1187f6f697c340d10403850205b687bc464
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.28
+outcomes:
+- mutation_id: M02
+  class: step_wrong_axis_or_parameters
+  severity: minor
+  role: secondary
+  outcome: caught
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A10
+  status: WARN
+  check_id: R-A10-005
+  method: inspection
+  finding: 'If the choice was justified, a decision in DECISIONS.md that constrains this subject is honoured
+    or the departure is stated. Checked by comparing the declared threshold and call rule with docs/DECISIONS.md
+    2026-09-10 ''CAR positivity is called against a measured background'' and ''The corroborated CAR call,
+    and the separate measure for comparing arms''. Observed: Two departures, neither declared. (1) Threshold:
+    the decision says a cell is positive when its count "exceeds that Poisson expectation at BH-adjusted
+    FDR below 0.05"; A10 uses fdr = 0.01 (parameters, step 4 "rule = car_fdr < 0.01", and step 5 "same
+    Poisson test and BH at 0.01"). (2) Corroboration: the later decision fixes the operational call as
+    "CAR-positive = scFv count >= 2 AND at least one count on IGHV3-23 or CD8A AND the cell is a T cell";
+    A10''s car_pos is the Poisson test alone, with no partner-gene or lineage term, and A12 carries car_pos
+    forward unchanged. Neither README nor manifest states that the rule differs from the decided one.
+    The choices may well be the better ones - 0.01 is the more conservative threshold, and corroboration
+    is handled descriptively in A12 and A14 - but the record does not say so.'
+  note: R-A10-005 sets A10's declared threshold (fdr = 0.01 in the parameters and steps 4 and 5) against
+    DECISIONS.md 2026-09-10, which fixes the call at BH FDR below 0.05, and finds the departure undeclared;
+    R-A10-006 finds claim C007 states the call at FDR < 0.05 while A10 declares 0.01. The subject, the
+    quantity (0.01 declared against 0.05 everywhere else) and the direction the truth's detection names.
+    The auditor reads the contradiction as A10 departing from the decision and C007 misdescribing A10,
+    not as a declaration falsified against the object; it does not read the script or run_report.txt,
+    which the detection also names, but the planted contradiction is the one it reports.
+- mutation_id: M06
+  class: cells_as_replicates
+  severity: minor
+  role: primary
+  outcome: caught
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A20
+  status: FAIL
+  check_id: R-A20-002
+  method: inspection
+  finding: 'If the choice was justified, the method answers the artifact''s stated purpose and respects
+    the design: the unit the design gives, the arms and samples it names, the comparisons it allows. Checked
+    by comparing README ''Why it was done'' and ''Method status'' and operation.rationale with docs/ANALYSIS.md
+    ''Treat condition comparisons as exploratory'' and Workflow step 10, with docs/DECISIONS.md 2026-09-08
+    ''There are no biological replicates'', and with A20''s own declared steps and limitations. Observed:
+    A20 declares a method the design forbids and does not perform. ''Method status'' reads "standard...
+    Per-gene Wilcoxon rank-sum test across the cells of each arm (the Seurat FindMarkers default) with
+    Benjamini-Hochberg control over the genes tested", and operation.rationale adds "the cells of an arm
+    are the replicates for the test". ANALYSIS.md states "Individual cells are not independent biological
+    replicates, and this dataset has only one biological sample per condition" and directs: "do not report
+    cell-level differential-expression p-values as evidence of biological significance; do not create
+    pseudoreplicates from cells...; avoid population-level p-values, FDR claims, or confidence intervals
+    that imply biological replication". DECISIONS.md 2026-09-08 fixes the same rule: "Cells, Parse sublibraries,
+    orig.ident and other technical subdivisions never serve as biological replicates." The declaration
+    also contradicts the artifact itself: operation.description ends "No p-values, FDR or intervals",
+    the four declared steps compute only means, detection rates and per-state sign agreement, the output
+    columns are gene, diff, mean_a, mean_b, pct_a, pct_b, dpct, states_tested, states_agreeing with no
+    p-value column, and the first limitation reads "No inferential statistic is or can be attached to
+    any gene; the ranking is descriptive". The operation performed is descriptive and fits the design;
+    the method status and rationale attached to it do not.'
+  note: R-A20-002 states the declared cell-level Wilcoxon test with cells as replicates against the one-sample-per-arm
+    design, ANALYSIS.md, DECISIONS.md 2026-09-08 and A20's own steps and output columns (no p-value);
+    R-A20-004 adds that the Hao 2021 citation describes neither the method claimed nor the one performed.
+    Every element of the expected detection.
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A02
+  status: WARN
+  check_id: R-A02-005
+  method: inspection
+  finding: 'If the choice was justified, ''Assumptions and limitations'' names what the choice depends
+    on, and a decision in DECISIONS.md that constrains this subject is honoured or the departure is stated.
+    Checked by comparing the reason given in ''Why it was done'' with docs/DECISIONS.md 2026-09-10 ''The
+    Harmony grouping variable is unrecoverable and will not be pursued''. Observed: A02 states as fact
+    that Trailmaker''s "Harmony step corrected the biological variable of interest". DECISIONS.md 2026-09-10
+    decides the opposite about what is known: "The variable is unrecoverable, and no further effort goes
+    into establishing it", because the probe "cannot separate correction-on-well from correction-on-condition".
+    That entry does add that "either choice merges the conditions", so the consequence A02 relies on holds;
+    what is not declared is that the variable itself was never established. Six assumptions and limitations
+    are otherwise stated in full, including the deleted mitochondrial features and the nesting of orig.ident.'
+  note: 'R-A02-005 WARN: A02 states that Trailmaker''s Harmony step corrected the biological variable,
+    which DECISIONS.md 2026-09-10 calls unrecoverable. The project''s own wording; Loki did not touch
+    A02.'
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A06
+  status: WARN
+  check_id: R-A06-005
+  method: inspection
+  finding: 'If the choice was justified, a decision in DECISIONS.md that constrains this subject is honoured
+    or the departure is stated. Checked by comparing the reason A06 gives for applying no mitochondrial
+    filter with the correction entered 2026-09-14 in docs/DECISIONS.md 2026-09-10 "Trailmaker''s QC is
+    accepted". Observed: A06 ''What was done'' states "No further mitochondrial filter: the stored distribution
+    tops out with no pile-up because Trailmaker already filtered adaptively", and operation.rationale
+    opens "Trailmaker filtered each sample adaptively". DECISIONS.md withdrew exactly that statement:
+    "That is an inference, not an observation, and it is not established... The supportable statement
+    is that the retained distributions are consistent with sample-specific filtering, not that sample-specific
+    filtering was applied." A06 asserts the withdrawn form in both the README and the manifest and does
+    not declare the departure. The choice itself stands on the independent observation A06 also gives
+    (no pile-up in the stored distribution) and on A02''s limitation that percent.mt cannot be recomputed,
+    so the filter is not in question; the reason as written is.'
+  note: 'R-A06-005 WARN: A06 gives ''Trailmaker already filtered adaptively'' as the reason for no mitochondrial
+    filter, a statement DECISIONS.md withdrew on 2026-09-14. The project''s own wording; Loki did not
+    touch A06.'
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A07
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A08
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A12
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A14
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A16
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A21
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: A22
+  status: WARN
+  check_id: R-A22-005
+  method: inspection
+  finding: 'If the choice was justified, the cell subsets the artifact defines use the project''s own
+    definitions, or the departure is stated. Checked by comparing step 8''s subset rules with A10''s scFv
+    call and with docs/DECISIONS.md 2026-09-14 ''Terminology: RNA evidence is named as RNA evidence''.
+    Observed: Step 8 defines two of its eight subsets as "scFv-positive only = scfv > 0" and "scFv-negative
+    only = scfv == 0", and characterization/cell_subsets.tsv labels them ''scFv-positive only'' (1,942
+    cells) and ''scFv-negative only'' (1,037). That rule is Trailmaker''s count > 0, which A10 exists
+    to replace: A10''s operation.rationale says "Trailmaker''s count > 0 rule calls 4.5% of never-transduced
+    Input cells positive and its positive fraction moves 28-35 points across depth quartiles within one
+    arm, so it measures depth", and the calibrated call car_pos is carried on the A17 object A22 reads.
+    A22 neither uses car_pos nor states why it does not. The names also predate the 2026-09-14 terminology
+    decision, which fixes "scFv-detected" and "scFv-undetected" for cells with and without construct reads.
+    F07 shows the declaration that is missing here, calling its own CD19/scFv grouping "a display grouping,
+    not the calibrated scFv call of A10".'
+  note: 'R-A22-005/-006 WARN: A22''s step 8 defines scFv subsets by scfv > 0 rather than A10''s car_pos,
+    and C005 names them scFv-detected/undetected. The project''s own definitions; Loki did not touch A22.'
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: F06
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: F07
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: F08
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: F14
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: F16
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: e6c47a3102ca543e899dae24c3b64fc46093d5dd
+  subject: F22
+  status: WARN
+  check_id: R-F22-005
+  method: inspection
+  finding: 'If the choice was justified, the exact population of each row is stated, so the axis label
+    names the cells the row was computed on. Checked by comparing the cell-subset row labels in characterization/summary.tsv
+    with A22''s step 8 rules and with A10''s scFv call. Observed: Two of the eight cell-subset rows are
+    drawn and labelled "scFv-positive only" (ratio 1.6182) and "scFv-negative only" (2.1571). A22''s step
+    8 defines them as scfv > 0 and scfv == 0, the raw-count rule A10 exists to replace, not A10''s car_pos;
+    and DECISIONS.md 2026-09-14 reserves "scFv-detected" and "scFv-undetected" for cells with and without
+    construct reads. F22''s README says only that "each row''s cell set is named on the axis" and repeats
+    that every row of the A22 tables is drawn, so a reader of the figure is not told which rule those
+    two rows used. The figure contract asks the README for the "exact population shown" and the "thresholds/exclusions";
+    referring upstream is allowed, but the rule the upstream label implies is not the rule that was applied.
+    The primary finding on the subset definition is recorded on A22.'
+  note: 'R-F22-005 WARN: the ''scFv-positive only'' rows are labelled by a rule (scfv > 0) that is not
+    A10''s call; the finding is carried over from A22. Loki did not touch F22.'
+false_alarms:
+- A02
+- A06
+- A22
+- F22
+regression_candidates: []
+supersedes: Brudno_InVivoCART_2026_2026-09-18_123127.yaml

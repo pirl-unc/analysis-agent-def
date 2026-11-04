@@ -1,0 +1,9 @@
+clone	task	work_dir	file	name	size	sha256
+9-15	star_samtools_sort	cc/e75c22f24b22b669e0418b14e21f71	Hess_DH82_Neoantigen_2026-9-15-ar-9-15.star_aligned.sorted.bam	Hess_DH82_Neoantigen_2026-9-15-ar-9-15.star_aligned.sorted.bam	5081064969	a61927103405f083f953fc19ed3ae76b9932c84b98e450b94788e2b8e6091037
+9-15	samtools_index_rna	fd/b9df45ad8245072f85dcec08cea79e	Hess_DH82_Neoantigen_2026-9-15-ar-9-15.star_aligned.sorted.bam.bai	Hess_DH82_Neoantigen_2026-9-15-ar-9-15.star_aligned.sorted.bam.bai	3408040	8246222c66e11d315c91f50bf866932412d09b9bbb70a8e866354ed5fbef41a4
+9-15	star_map	b9/23169af1fc7c2fc03f472957f0718b	Hess_DH82_Neoantigen_2026-9-15-ar-9-15.Log.final.out	Hess_DH82_Neoantigen_2026-9-15-ar-9-15.Log.final.out	2035	8e6858ecf13045f7181abd75733f80f01cfd3f8795e2799dda63c1337b0cac2f
+9-15	star_map	b9/23169af1fc7c2fc03f472957f0718b	SJ.out.tab	Hess_DH82_Neoantigen_2026-9-15-ar-9-15.SJ.out.tab	11180760	29b1007cfc5f5da7311cc6594cd96a50bf0606be77977670ee10d7dcbf900574
+PN62	star_samtools_sort	af/9deb9498cbbb758bc0327cf4de2d1e	Hess_DH82_Neoantigen_2026-PN62-ar-PN62.star_aligned.sorted.bam	Hess_DH82_Neoantigen_2026-PN62-ar-PN62.star_aligned.sorted.bam	5301895836	bf21cc7e47214687e9eb828b17935a2eafeee8335e98ec512f1c25d63ce7f641
+PN62	samtools_index_rna	f9/cd03073266d5169ac03c785f1151a8	Hess_DH82_Neoantigen_2026-PN62-ar-PN62.star_aligned.sorted.bam.bai	Hess_DH82_Neoantigen_2026-PN62-ar-PN62.star_aligned.sorted.bam.bai	3185688	2c18e9e98efaa478a0afc39e12fc4bae02fd73bbb73095b058f989d2f6ebc5e2
+PN62	star_map	99/f232ae0dc7a293e258befabe0fb3f4	Hess_DH82_Neoantigen_2026-PN62-ar-PN62.Log.final.out	Hess_DH82_Neoantigen_2026-PN62-ar-PN62.Log.final.out	2035	20f793551340b9e915ede2d3e05f836c338a7aac9a29e05b488da43e02a04fd6
+PN62	star_map	99/f232ae0dc7a293e258befabe0fb3f4	SJ.out.tab	Hess_DH82_Neoantigen_2026-PN62-ar-PN62.SJ.out.tab	10033328	49079d2df35fa3a05e4ea2af7980ddabaee5b647ceefd2de176c2607276333bb

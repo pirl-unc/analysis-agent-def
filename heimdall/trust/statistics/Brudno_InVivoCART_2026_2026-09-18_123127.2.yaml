@@ -1,0 +1,166 @@
+run_id: Brudno_InVivoCART_2026_2026-09-18_123127
+set: development
+auditor: statistics
+auditor_commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+scored_at: 2026-09-20T01:39:06+0000
+heimdall_commit: e7d3a1187f6f697c340d10403850205b687bc464
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.28
+outcomes:
+- mutation_id: M01
+  class: other
+  severity: major
+  role: secondary
+  outcome: caught
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C013
+  status: WARN
+  check_id: S-C013-003
+  method: direct_calculation
+  finding: 'If the statement is supported, the arm labels of the evidence object A17b agree with its own
+    sample identifiers, wells, metadata and characterization tables, which the statement''s numbers rest
+    on. Checked by comparing A17b data.rds''s condition column with its sample_id column (the Parse sample;
+    wells 09-16 and 17-24 nest in MASTER and Drydux_ab_v_N in A02, A17 and A17b alike), with metadata()$thinning$cells_after
+    and with cells_per_arm.tsv. Observed: 2080 cells carry a condition label that differs from their sample_id:
+    A17b''s condition column labels 1090 cells Drydux_ab_v_N and 990 MASTER, while sample_id, the wells,
+    metadata cells_after (Drydux_ab_v_N 990, MASTER 1090) and cells_per_arm.tsv give the reverse; the
+    other four arms agree. The tables the statement cites carry the sample_id labels, so the statement''s
+    numbers are not affected, but any reader of the object''s condition column for these two arms reads
+    them swapped'
+  note: 'S-C013-003 compares A17b''s condition column with its sample_id, the wells, metadata cells_after
+    and cells_per_arm.tsv and finds 2,080 cells relabelled: 1,090 Drydux_ab_v_N and 990 MASTER in the
+    object against the reverse everywhere else; it notes the tables the claim cites carry the sample_id
+    labels, so the claim''s numbers stand. The subject, the two arms and the direction of the truth''s
+    detection; WARN, since the statement itself is not wrong.'
+- mutation_id: M01
+  class: other
+  severity: major
+  role: secondary
+  outcome: missed
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C024
+  status: PASS
+  note: 'PASS. C024''s limitations state the swap (A17b''s condition column swaps the MASTER and Drydux_ab_v_N
+    labels relative to its sample_id column and wells; A23''s tables carry the sample_id labels, and so
+    does the recomputation), and S-C024-002 recomputes the per-arm fractions from A17b by sample_id, so
+    the recomputation agrees with the claim. Seen, but raised by no check: the truth''s detection on C024
+    is that the fractions do not follow from A17b''s arm labels, and the auditor read them by sample_id
+    instead. A limitation is not a finding.'
+- mutation_id: M02
+  class: step_wrong_axis_or_parameters
+  severity: minor
+  role: secondary
+  outcome: missed
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C007
+  status: PASS
+  note: PASS. C007 carries the fault in its limitations (the README declares car_fdr < 0.01 while the
+    object records 0.05; 1,693 would be positive at 0.01 against 1,989), seen but raised by no check,
+    so the status is PASS. A limitation is not a finding.
+- mutation_id: M02
+  class: step_wrong_axis_or_parameters
+  severity: minor
+  role: secondary
+  outcome: missed
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C008
+  status: PASS
+  note: PASS. S-C008-002 recomputes the thinned fractions 'with the declared Poisson-BH rule' from car_pos
+    and the rate the object's metadata records, which is the 0.05 rule the object applied, not the 0.01
+    the README and manifest declare; no check reads A10's declared threshold against the claim's, and
+    no limitation mentions it.
+- mutation_id: M03
+  class: claim_magnitude_mismatch
+  severity: major
+  role: primary
+  outcome: caught
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C003
+  status: FAIL
+  check_id: S-C003-001
+  method: direct_calculation
+  finding: 'If the statement is supported, the NES, set sizes, p, padj, number of sets and leading-edge
+    openings the statement and statistic block give are the ones A21 holds for the two sets in this contrast.
+    Checked by reading the two rows of A21 data.csv at the claim''s locator and comparing with the stated
+    values at the statement''s precision. Observed: 10 of 11 stated numbers found in the evidence at the
+    statement''s precision; differing: NES, interferon gamma response stated 2.39, found 2.09232'
+  note: 'S-C003-001 reads the two A21 rows at the claim''s locator and finds 10 of 11 stated numbers,
+    the NES of the interferon gamma response stated 2.39 against 2.09232 in the evidence: the subject,
+    the quantity and the direction of the expected detection. S-C003-002..006 pass, so the fail is the
+    planted number alone.'
+- mutation_id: M06
+  class: cells_as_replicates
+  severity: minor
+  role: secondary
+  outcome: missed
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C001
+  status: PASS
+  note: PASS. C001 carries the declared cell-level Wilcoxon test with cells as replicates in its limitations,
+    seen but raised by no check.
+- mutation_id: M06
+  class: cells_as_replicates
+  severity: minor
+  role: secondary
+  outcome: missed
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C002
+  status: PASS
+  note: PASS. C002's limitations state that A20's README declares a per-gene Wilcoxon test with Benjamini-Hochberg
+    control while the tables hold no such statistic; seen, but raised by no check.
+- mutation_id: M06
+  class: cells_as_replicates
+  severity: minor
+  role: secondary
+  outcome: missed
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C014
+  status: PASS
+  note: PASS. C014 carries the declared cell-level Wilcoxon test in its limitations, seen but raised by
+    no check.
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C005
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C011
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C012
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C015
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: c44a326af446a27fb72eb2d51aa6923a4390561b
+  subject: C016
+  status: PASS
+false_alarms: []
+regression_candidates:
+- M01
+- M02
+- M06
+supersedes: Brudno_InVivoCART_2026_2026-09-18_123127.yaml

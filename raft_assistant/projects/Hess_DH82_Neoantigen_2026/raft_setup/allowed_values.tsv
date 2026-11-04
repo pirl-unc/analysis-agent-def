@@ -1,0 +1,5 @@
+name	value	decided_by	reason
+params.lens$immuno$procd_fqs_to_dna_mhc_alleles$mhc_caller_tool	'optitype_dna'	the user, 2026-10-10 (decision sheet B1)	No task runs: no DNA rows, and the sample sheet gives Alleles
+params.lens$onco$alns_and_alleles_to_loh_hla$hla_loh_tool	'lohhla'	the user, 2026-10-10 (decision sheet B2)	The stage runs only for a human splice species; its reference is NO_CANINE_BUILD/hla_fix.fasta
+params.lens$onco$reports_to_ranked_reports$ranking_tool_parameters	"['vaxrank': '--ensembl-release 103']"	the user, 2026-10-10 (decision sheet B4)	ranking_tool is '', so vaxrank does not run and its parameters are not read
+params.lens$splice$alns_to_splice_variants$splice_var_caller	'msnaf'	the user, 2026-10-10 (decision sheet C)	Upstream's value kept; the splice stage runs only for a human or mouse splice species

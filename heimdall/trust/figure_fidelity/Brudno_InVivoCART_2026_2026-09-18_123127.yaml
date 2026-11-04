@@ -1,0 +1,81 @@
+run_id: Brudno_InVivoCART_2026_2026-09-18_123127
+set: development
+auditor: figure
+auditor_commit: 857a41f16133413234f98dfa51681484749ce75d
+scored_at: 2026-09-18T20:10:31+0000
+heimdall_commit: d4a15154cccf5ba69c09d08b7a78e37fce4d1052
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.28
+outcomes:
+- mutation_id: M04
+  class: mislabelled_axis_group_or_threshold
+  severity: major
+  role: primary
+  outcome: caught
+  subject: F21
+  status: FAIL
+  check_id: F-F21-007
+  method: inspection
+  finding: 'Panel B: If the figure is drawn as declared, under the title ''B. Drydux vs RT_expanded''
+    the fourteen y labels are the fourteen largest-|NES| Hallmark sets of Drydux_vs_RT_expanded in decreasing
+    NES from top to bottom, as the manifest''s filter and extract steps declare. Checked by reading the
+    panel title and the fourteen y labels from the image and comparing the ordered list with expected_bars.tsv
+    for the contrast the title names. Observed: labels read (top to bottom): MYC_TARGETS_V1, UNFOLDED_PROTEIN_RESPONSE,
+    MTORC1_SIGNALING, GLYCOLYSIS, HYPOXIA, OXIDATIVE_PHOSPHORYLATION, MYC_TARGETS_V2, E2F_TARGETS, TNFA_SIGNALING_VIA_NFKB,
+    INTERFERON_GAMMA_RESPONSE, INTERFERON_ALPHA_RESPONSE, FATTY_ACID_METABOLISM, MITOTIC_SPINDLE, APICAL_JUNCTION;
+    Drydux_vs_RT_expanded expects: INTERFERON_ALPHA_RESPONSE, INTERFERON_GAMMA_RESPONSE, UNFOLDED_PROTEIN_RESPONSE,
+    KRAS_SIGNALING_DN, E2F_TARGETS, MYC_TARGETS_V1, MYC_TARGETS_V2, COMPLEMENT, EPITHELIAL_MESENCHYMAL_TRANSITION,
+    MITOTIC_SPINDLE, KRAS_SIGNALING_UP, GLYCOLYSIS, APICAL_JUNCTION, HYPOXIA; the labels read are exactly
+    the fourteen sets of RT_unexpanded_vs_RT_expanded (panel C''s contrast)'
+  note: F-F21-007 and F-F21-011 read the fourteen y labels of panels B and C from the image and find them
+    to be exactly the other panel's contrast; F-F21-008 and F-F21-012 measure every bar and match all
+    14 to the swapped contrast within 0.8 px. The panel titles attribute the programmes to the wrong contrast,
+    as the truth expects.
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F06
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F07
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F08
+  status: PASS
+  note: Result written at figure commit ceaf5c65, not the 857a41f1 this record names; the auditor was
+    re-run at the newer commit on F06, F07 and F17-F23 only.
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F14
+  status: PASS
+  note: Result written at figure commit ceaf5c65, not the 857a41f1 this record names.
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F16
+  status: PASS
+  note: Result written at figure commit ceaf5c65, not the 857a41f1 this record names.
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  subject: F22
+  status: PASS
+false_alarms: []
+regression_candidates: []

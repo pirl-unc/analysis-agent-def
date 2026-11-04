@@ -1,0 +1,8 @@
+repository	commit
+reproducible-analyses-framework-and-tools/modules/workflows/lens	584fd24d5b865f5a4834557400f8dec0fc527f93
+reproducible-analyses-framework-and-tools/modules/tools/lenstools	a7f5bc6680f2f5165943fa070d4f2acf0ab0f607
+reproducible-analyses-framework-and-tools/modules/tools/mhcflurry	495e75499f85d79b726a951e8be5d03fc24ce79b
+reproducible-analyses-framework-and-tools/modules/tools/star	de80427fa73138c359a7c8015d3a6ea36afd0455
+reproducible-analyses-framework-and-tools/modules/tools/samtools	fd29eb34d5458c732991ff498ba36d0e3ab53fa3
+reproducible-analyses-framework-and-tools/modules/subworkflows/seq_variation	b35aebf1e43bcd622922e9c95981a5796810d134
+reproducible-analyses-framework-and-tools/modules/subworkflows/immuno	4b7dbf4c349649896cb754e11cd427133f4f7693

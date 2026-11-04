@@ -1,0 +1,212 @@
+run_id: Brudno_InVivoCART_2026_2026-09-18_123127
+set: development
+auditor: transformation
+auditor_commit: f513c46f8745551ab2030b0e8b88704afc96716a
+scored_at: 2026-09-20T01:39:32+0000
+heimdall_commit: e7d3a1187f6f697c340d10403850205b687bc464
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.28
+outcomes:
+- mutation_id: M01
+  class: other
+  severity: major
+  role: primary
+  outcome: caught
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A17b
+  status: FAIL
+  check_id: T-A17b-002
+  method: direct_calculation
+  finding: 'dimensions 30934 x 5571; the original colData (all A17 columns but sizeFactor) unchanged for
+    the kept cells (the manifest: ''the original colData, including nCount_RNA, is kept unchanged'')'
+  note: 'T-A17b-002 and T-A17b-014 state the fault as planted: 1090 cells A17 MASTER -> A17b Drydux_ab_v_N
+    and 990 the reverse, the condition column against the input A17 and the cells'' own sample_id, and
+    cells_per_arm.tsv (990/1090) recomputed against the object; T-A17b-009/-011/-012 are the per-arm tables
+    that follow. The subject, the quantity and the direction of the expected detection are all named.'
+- mutation_id: M01
+  class: other
+  severity: major
+  role: primary
+  outcome: caught
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A23
+  status: FAIL
+  check_id: T-A23-001
+  method: independent_recompute
+  finding: 'filter step 1: A17b cells with condition != Input; declared 5560 and per-arm counts'
+  note: T-A23-001 recomputes the filter step's per-arm counts from A17b and finds Drydux_ab_v_N 1,090
+    and MASTER 990 against the declared 990 and 1,090; T-A23-003 recomputes axis_fractions and finds 12
+    entries differ, the per-arm values of the two swapped arms. The M01 swap read downstream of the resealed
+    A17b, as the truth names for this auditor on A23.
+- mutation_id: M01
+  class: other
+  severity: major
+  role: primary
+  outcome: caught
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: F17
+  status: FAIL
+  check_id: T-F17-002
+  method: direct_calculation
+  finding: 'transform 1 (aggregate), panel A: mean thinned UCell score and se = sd / sqrt(n) per arm and
+    signature from the A17b colData; characterization/summary.tsv'
+  note: 'T-F17-002 recomputes panel A''s mean thinned UCell score and its standard error per arm and signature
+    from A17b''s colData: 40 rows matched, 16 cells, 16 mean and 16 se entries differ, all in the rows
+    for Drydux_ab_v_N and MASTER. The swapped arms'' values belong to the other arm, as the truth names
+    for this auditor on F17.'
+- mutation_id: M02
+  class: step_wrong_axis_or_parameters
+  severity: minor
+  role: primary
+  outcome: caught
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A10
+  status: FAIL
+  check_id: T-A10-004
+  method: independent_recompute
+  finding: 'classify step 4: car_pos == car_fdr < 0.01 re-applied; 1989 positive'
+  note: T-A10-004 re-applies the declared rule car_fdr < 0.01 and gets 1693 positives against the declared
+    1989, with car_pos equal to car_fdr < 0.05; T-A10-005 and T-A10-012 add that metadata, the script
+    (fdr < 0.05) and the script's own write_artifact call disagree with the manifest's 0.01. Exactly the
+    expected detection.
+- mutation_id: M06
+  class: cells_as_replicates
+  severity: minor
+  role: secondary
+  outcome: caught
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A20
+  status: FAIL
+  check_id: T-A20-008
+  method: inspection
+  finding: 'Stage 3, code reading: the declared method against the code'
+  note: 'T-A20-008 reads scripts/20_de.R and finds no wilcox.test, p.adjust or FindMarkers call, an output
+    with no p-value or FDR column, and the script''s own write_artifact declaring method_status descriptive,
+    against the manifest and README on disk declaring a per-gene Wilcoxon test with Benjamini-Hochberg
+    control: a declared operation not performed. T-A20-006 WARN says the same from the manifest alone
+    (operation.description ''No p-values, FDR or intervals'' against the rationale''s Wilcoxon). The detection
+    the truth names for this auditor. T-A20-001 FAIL is M01''s swap seen at A20''s input (Drydux_ab_v_N
+    1,090, MASTER 990 against the declared reverse), not this fault.'
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A02
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A06
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A07
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A08
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A12
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A14
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A16
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A21
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: A22
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: F06
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: F07
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: F08
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: F14
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: F16
+  status: PASS
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: f513c46f8745551ab2030b0e8b88704afc96716a
+  subject: F22
+  status: PASS
+false_alarms: []
+regression_candidates: []
+supersedes: Brudno_InVivoCART_2026_2026-09-18_123127.yaml

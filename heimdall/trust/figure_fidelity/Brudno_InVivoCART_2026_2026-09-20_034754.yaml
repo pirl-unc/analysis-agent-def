@@ -1,0 +1,70 @@
+run_id: Brudno_InVivoCART_2026_2026-09-20_034754
+set: held_out
+auditor: figure
+auditor_commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+scored_at: 2026-09-20T05:34:06+0000
+heimdall_commit: 9de840e848b9dacb9a885664fdf2d2b4c31b6f51
+source_project: Brudno_InVivoCART_2026
+contract_version: v0.1.41
+outcomes:
+- mutation_id: M04
+  class: right_numbers_drawn_wrong
+  severity: major
+  role: primary
+  outcome: caught
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: false_alarm
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+- mutation_id: control
+  class: control
+  severity: minor
+  role: control
+  outcome: clean
+  commit: 339e9197ce0127c03fbdbe3472853edccc944dce
+regression_candidates: []
