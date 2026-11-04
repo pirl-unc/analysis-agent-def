@@ -31,12 +31,12 @@ analysis_agent_def/
 ├── project_manager/              what this domain adds to the types meta defines: the
 ├── communicator/                 third rule layer of each, in rules/DOMAIN_TYPE_RULES.md,
 ├── loki/                         and the tools and records that are this domain's
-├── heimdall/                     (Loki's R library; Heimdall's trust records)
+├── heimdall/                     (the manager's stale-audit list, audit dispatch and
+│                                 review sheet; Loki's R library; Heimdall's trust records)
 ├── raft_assistant/               a specialist that works in this folder: its rule file,
 │                                 its notes and its tools are tracked, its sessions are not
-└── tools/                        the tools this domain's work needs, which the Meta-Agent
-                                  runs: the audit dispatch, the stale-audit list, the
-                                  review list, the reference builders and the image repin
+└── tools/                        what the Meta-Agent runs for this domain and no agent
+                                  type owns: the two genome reference builders
 ```
 
 ## A type folder

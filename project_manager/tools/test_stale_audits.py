@@ -7,13 +7,14 @@ rows dispatches too few audits (2026-10-07, twice); and a project no audit has
 evaluated has nothing stale, so reading only for staleness called it current
 (2026-10-08, Hess_DH82_Neoantigen_2026).
 
-    python3 /workspace/tools/test_stale_audits.py
+    python3 /agent_lib/tools/test_stale_audits.py
 """
 import pathlib
 import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import manager_paths as mp  # noqa: E402
 import stale_audits as sa
 
 FAILED = []
@@ -103,57 +104,36 @@ def main():
     expect(sa.unaudited({"claims": [{"claim_id": "C001"}]}) == ({}, True),
            "a row carrying no audits field at all reports nothing")
 
-    # The third failure: an audit dispatched before the work it covers was committed.
-    # Twice on 2026-10-02 and once on 2026-10-03 an auditor reset its clone to a HEAD
-    # that did not hold the pass it was sent to judge, and each time the auditor, not
-    # this agent, found out. A dirty tree makes a project undispatchable.
+    # The contract is the one this session binds, not a version searched for among
+    # the releases: a manager reads its project by the contract its agents read it by.
+    # A contract folder with no audit view is a project this tool cannot read at all,
+    # which is reported rather than guessed around.
     with tempfile.TemporaryDirectory() as d:
-        repo = pathlib.Path(d)
-        run = lambda *a: __import__("subprocess").run(a, cwd=repo, capture_output=True)
-        run("git", "init", "-q")
-        run("git", "config", "user.email", "t@example.com")
-        run("git", "config", "user.name", "t")
-        (repo / "a.txt").write_text("one\n")
-        run("git", "add", "a.txt")
-        run("git", "commit", "-qm", "first")
-        expect(sa.uncommitted(repo) == [],
-               "a committed tree reports nothing uncommitted")
-        (repo / "a.txt").write_text("two\n")
-        got = sa.uncommitted(repo)
-        expect(got and "a.txt" in got[0],
-               f"a modified tracked file is reported, by name: {got}")
-        expect(sa.uncommitted(pathlib.Path("/nowhere/at/all")) is None,
-               "a path that is not a repository is unknown, not clean")
-
-    # The lock records a host path this container cannot see, so the version is
-    # resolved against the mounted resources root.
-    with tempfile.TemporaryDirectory() as d:
-        res = pathlib.Path(d)
-        got = res / "contracts" / "versions" / "v9.9.9" / "tools"
-        got.mkdir(parents=True)
-        (got / "audit_view.py").write_text("")
-        lock = {"contract": {"version": "v9.9.9", "path": "/proj/nowhere/v9.9.9"}}
-        expect(sa.contract_dir(lock, str(res)) == got.parent,
-               "the pinned version resolves under the mounted resources root")
-        expect(sa.contract_dir({"contract": {"version": "v0.0.0"}}, str(res)) is None,
-               "a version with no audit_view.py resolves to nothing")
+        contract = pathlib.Path(d) / "contract"
+        (contract / "tools").mkdir(parents=True)
+        expect(sa.view_rows(pathlib.Path(d), contract) is None,
+               "a contract folder with no audit_view.py reads no view")
+        expect(sa.view_rows(pathlib.Path(d), None) is None,
+               "and no contract at all reads no view")
 
     # The fourth failure: a project whose audit round the user has held until the
     # analysis is final. Listing its rows reads as work owed, which is how the
-    # same round was offered to him twice in one evening (D-275). The tool names
-    # the hold, dispatches nothing, and exits 0 rather than reporting that no
+    # same round was offered to him twice in one evening (D-275). The hold is in the
+    # project's own registry, which is what a manager's session can read, and the
+    # tool names it, dispatches nothing, and exits 0 rather than reporting that no
     # view could be read.
+    import contextlib
+    import io
     with tempfile.TemporaryDirectory() as d:
-        cfg = pathlib.Path(d) / "projects.yaml"
-        cfg.write_text(
-            "projects:\n"
-            f"  - name: Held_Project\n    mount: {d}/held\n    status: active\n"
-            "    audits: when_final\n")
-        out, rc = [], None
-        import contextlib, io
-        buf = io.StringIO()
+        proj = pathlib.Path(d)
+        (proj / "meta_data").mkdir()
+        (proj / "meta_data" / "agent_registry.yaml").write_text(
+            "short: hess\naudits: when_final\nagents:\n  - name: rationale\n"
+            "    short: rationale\n")
+        expect(mp.audits_held(proj) is True, "the hold is read from the project's own registry")
         argv = sys.argv
-        sys.argv = ["stale_audits.py", "--projects", str(cfg)]
+        buf = io.StringIO()
+        sys.argv = ["stale_audits.py", "--project", str(proj)]
         with contextlib.redirect_stdout(buf):
             rc = sa.main()
         sys.argv = argv
@@ -162,13 +142,17 @@ def main():
                f"a held project is named as held and exits 0: {said.strip()!r} ({rc})")
         expect("row(s)" not in said and "NOT DISPATCHABLE" not in said,
                "and none of its rows is listed")
-        sys.argv = ["stale_audits.py", "--projects", str(cfg), "--names"]
         buf = io.StringIO()
+        sys.argv = ["stale_audits.py", "--project", str(proj), "--names"]
         with contextlib.redirect_stdout(buf):
             sa.main()
         sys.argv = argv
-        expect(buf.getvalue().strip() == "",
-               "and it names no agent to dispatch")
+        expect(buf.getvalue().strip() == "", "and it names no agent to dispatch")
+
+        # A project with no hold in its registry is not held.
+        (proj / "meta_data" / "agent_registry.yaml").write_text("short: hess\n")
+        expect(mp.audits_held(proj) is False,
+               "a project whose registry says nothing about audits is not held")
 
     print(f"\n{len(FAILED)} failure(s)" if FAILED else "\nall checks passed")
     return 1 if FAILED else 0

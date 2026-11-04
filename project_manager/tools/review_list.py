@@ -6,12 +6,12 @@ terminal. What a reader wants before they sit down with a project is shorter: wh
 failed, what warning nobody has acted on, what has not been audited at all, and what is
 stale and why, each named in words with what it is asking of them.
 
-    review_list.py PROJECT [--out FILE.pdf] [--svg-only]
+    python3 /agent_lib/tools/review_list.py [--out FILE.pdf] [--svg-only]
 
-PROJECT is the project's own directory, or the workspace inside it; where that workspace
-is, and so which folder each audit's results are in, is resolved from the project
-(tools/project_paths.py). The contract tool that reads it is the one the project's own
-lock pins, so the statuses are the ones that project's agents see.
+It reads the project this session is bound to. Where that project's workspace is, and
+so which folder each audit's results are in, is resolved by the contract's own
+tools/paths.py, and the audit view that reads them is the one this session binds at
+/contract, so the statuses are the ones this project's agents see.
 
 The PDF is drawn as one sheet, as tall as the content, and converted with cairosvg,
 because this image has no way to join two PDF pages. Nothing here
@@ -30,8 +30,7 @@ import zoneinfo
 import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import project_paths  # noqa: E402
-from project_files import project_file  # noqa: E402
+import manager_paths as mp  # noqa: E402
 
 ORDER = ["FAIL", "WARN", "NOT_RUN", "STALE", "ACCEPTED"]
 WHAT = {
@@ -50,20 +49,20 @@ WHAT = {
 }
 
 
-def lock_contract(root):
-    lock = project_file(root, "contract.lock.yaml")
-    doc = yaml.safe_load(lock.read_text()) if lock.is_file() else {}
-    v = ((doc.get("contract") or {}).get("version") or "").strip()
-    base = pathlib.Path("/managed/agent_resources/contracts/versions")
-    tool = base / v / "tools" / "audit_view.py"
+def lock_contract(root, contract=mp.CONTRACT):
+    """The audit view this project is read by, and the contract version it is.
+
+    The contract a project's lock pins is what this session binds at /contract, so the
+    tool is taken from there rather than searched for among the released versions: a
+    manager reads its project by the same contract its agents do."""
+    tool = pathlib.Path(contract) / "tools" / "audit_view.py"
     if not tool.is_file():
-        tool = pathlib.Path("/managed/agent_resources/contracts/repo/tools/audit_view.py")
-        v = "the repository's current contract"
-    return tool, v
+        raise SystemExit(f"{tool} is missing, so the audit view cannot be read")
+    return tool, mp.contract_version(root) or "the contract this session binds"
 
 
-def audit_view(project, root):
-    tool, version = lock_contract(root)
+def audit_view(project, root, contract=mp.CONTRACT):
+    tool, version = lock_contract(root, contract)
     out = subprocess.run([sys.executable, str(tool), str(project), "--yaml"],
                          capture_output=True, text=True, timeout=600)
     if out.returncode != 0:
@@ -203,15 +202,18 @@ def page(project, root, view, version, sections):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("project")
+    ap.add_argument("--project", default=str(mp.PROJECT),
+                    help="the project this session is bound to")
+    ap.add_argument("--contract", default=str(mp.CONTRACT),
+                    help="the contract this project's lock pins, as this session binds it")
     ap.add_argument("--out", default="")
     ap.add_argument("--svg-only", action="store_true")
     a = ap.parse_args()
-    where = project_paths.resolve(pathlib.Path(a.project).resolve())
+    where = mp.where(pathlib.Path(a.project).resolve(), a.contract)
     project, root = where["workspace"], where["project"]
     if not (project / "claims").is_dir():
         raise SystemExit(f"{project} is not a project workspace: it has no claims/")
-    view, version = audit_view(project, root)
+    view, version = audit_view(project, root, a.contract)
     sections = rows_by_status(view, claim_words(project), subject_names(project),
                               dispositions(project))
     doc = page(project, root, view, version, sections)

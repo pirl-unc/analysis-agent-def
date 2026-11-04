@@ -21,6 +21,16 @@ The third of this agent's rule tiers, under `AGENT_TYPE_RULES.md`, which governs
   produce verdicts on work that will not look like that when the project is
   reported. A step held for that reason is drawn as held, not as the next thing
   ready to start.
+* PM-D12: Read which audits a round owes from `python3
+  /agent_lib/tools/stale_audits.py`, never by reading the audit view by eye. The
+  view shows '-' in the columns of an audit that does not evaluate a subject while
+  the claim rows carry STALE in those same columns, so an eye that reads one kind
+  of row dispatches too few audits, and a project no audit has ever evaluated has
+  nothing stale at all.
+* PM-D13: Dispatch them with `python3 /agent_lib/tools/dispatch_audits.py`, which
+  writes each auditor's inbox item and submits its session as one action. A session
+  whose inbox is empty audits nothing and says so. Write what changed since the
+  last round in its `--body-file`; that part is judgment.
 * PM-D09: A finding that has survived three audit rounds is a question about the
   approach, not a fourth fix.
   `python3 /jobs/tools/finding_rounds.py /project` names them, and an
