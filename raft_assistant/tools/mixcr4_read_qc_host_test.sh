@@ -43,7 +43,7 @@ set -euo pipefail
 
 # Read whole before running, so an edit to this file during a run does not change the run.
 {
-RELEASE=${MIXCR4_TEST_RELEASE:-/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.7}
+RELEASE=${MIXCR4_TEST_RELEASE:-/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.7}
 DEV=${MIXCR4_TEST_DEV:-/proj/bgvincentlab/users/dbortone/workflows_dev/repo/modules}
 SETUP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 LICENSE=${MIXCR4_TEST_LICENSE:-/proj/bgvincentlab/users/dbortone/licenses/mixcr/mi.license}

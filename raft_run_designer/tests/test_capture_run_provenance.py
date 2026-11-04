@@ -31,7 +31,7 @@ Oct-17 19:39:22.688 [main] DEBUG nextflow.Session - Run name: {name}
 
 
 RELEASE_PY = pathlib.Path(
-    "/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4/env/python/bin/python3")
+    "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4/env/python/bin/python3")
 REGISTRY = "sha256:" + "ab" * 32
 
 

@@ -15,7 +15,7 @@ import unittest
 REPO = pathlib.Path(__file__).resolve().parents[1]
 TOY = REPO / "tests" / "nextflow_toys" / "lineage" / "main.nf"
 RELEASE = pathlib.Path(os.environ.get(
-    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4"))
+    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4"))
 VENV_BIN = RELEASE / "env" / "venv" / "bin"
 SCRATCH = REPO / "scratch"
 

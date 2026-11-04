@@ -23,7 +23,7 @@ import unittest
 
 SETUP = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = SETUP / "tools" / "mixcr4_read_qc_host_test.sh"
-RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.7")
+RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.7")
 DEV = pathlib.Path("/proj/bgvincentlab/users/dbortone/workflows_dev/repo/modules")
 SUBSET = "Xu_01_every10_200k"
 

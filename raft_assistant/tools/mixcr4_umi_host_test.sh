@@ -35,7 +35,7 @@
 # Leave them unset on the host.
 set -euo pipefail
 
-RELEASE=/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.6
+RELEASE=/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.6
 DEV=/proj/bgvincentlab/users/dbortone/workflows_dev/repo/modules
 SETUP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 LICENSE=${MIXCR4_TEST_LICENSE:-/proj/bgvincentlab/users/dbortone/licenses/mixcr/mi.license}

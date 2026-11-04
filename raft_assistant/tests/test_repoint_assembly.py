@@ -27,7 +27,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "tools" / "repoint_assembly.py"
 SCRATCH = REPO / "scratch"
 RELEASE_PY = pathlib.Path(
-    "/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4/env/python/bin/python3")
+    "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4/env/python/bin/python3")
 PY = str(RELEASE_PY) if os.access(str(RELEASE_PY), os.X_OK) else sys.executable
 
 sys.path.insert(0, str(REPO / "tools"))

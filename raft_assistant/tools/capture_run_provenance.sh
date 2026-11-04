@@ -174,7 +174,7 @@ for d in "$P/references" "$P/inputs" "$ROOT/inputs"; do
 done
 
 # 8. Content checksums: images, inputs, lineage, and outputs on request.
-PY="${PYTHON:-/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4/env/python/bin/python3}"
+PY="${PYTHON:-/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4/env/python/bin/python3}"
 [ -x "$PY" ] || PY=python3
 HASH_ARGS=(--dest "$DEST" --project "$P" --images-list "$IMAGES_LIST"
            --cache-dir "${APPTAINER_CACHEDIR:-}" --cache-dir "${SINGULARITY_CACHEDIR:-}"

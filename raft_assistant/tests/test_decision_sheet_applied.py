@@ -18,7 +18,7 @@ import check_assembled_project as cap  # noqa: E402
 
 PROJECT = ROOT / "projects" / "Hess_DH82_Neoantigen_2026"
 CTA_LIST = Path("/project/workspace/artifacts/A026_cta_self_gene_list/cta_self_gene_list.txt")
-RELEASE = Path("/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.1")
+RELEASE = Path("/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.1")
 HUMAN_CONFIG = (RELEASE / "workflow-configs" / "lens" / "lens-human" / "lens-human-fastqs"
                 / "lens.human.fastqs.config")
 REVIEW_YAML = RELEASE / "lenstools" / "src" / "review_scoring_defaults.yaml"

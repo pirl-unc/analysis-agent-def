@@ -21,7 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
 import agretopicity_check as chk  # noqa: E402
 
 CLONE_MODULES = pathlib.Path("/proj/bgvincentlab/users/dbortone/workflows_dev/repo/modules")
-RELEASE_BIN = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4/env/venv/bin")
+RELEASE_BIN = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4/env/venv/bin")
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
 # A missense SNV at window index 10, M to W, on chr5:1000 in ENSCAFT1.

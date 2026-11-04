@@ -22,7 +22,7 @@ OVERLAY = REPO / "projects" / "Hess_DH82_Neoantigen_2026" / "lens.canine.ignore_
 BLASTP_OVERLAY = (REPO / "projects" / "Hess_DH82_Neoantigen_2026"
                   / "lens.canine.blastp_ignore.v0_1_4.config")
 RELEASE = pathlib.Path(os.environ.get(
-    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4"))
+    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4"))
 ASSEMBLY_MODULES = pathlib.Path(os.environ.get(
     "LENS_ASSEMBLY", "/project/raft/lens_01/projects/lens_01")) / "workflow" / "modules"
 VENV_BIN = RELEASE / "env" / "venv" / "bin"

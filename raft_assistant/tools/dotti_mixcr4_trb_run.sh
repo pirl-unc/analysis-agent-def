@@ -38,7 +38,7 @@ set -euo pipefail
 
 # Read whole before running, so an edit to this file during a run does not change the run.
 {
-RELEASE=${DOTTI_RUN_TEST_RELEASE:-/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.9}
+RELEASE=${DOTTI_RUN_TEST_RELEASE:-/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.9}
 ROOT=${DOTTI_RUN_TEST_ROOT:-/proj/bgvincentlab/users/dbortone/analyses/Dotti_B7H3CART_2026/raft/mixcr4_trb_01}
 FASTQS=${DOTTI_RUN_TEST_FASTQS:-/proj/bgvincentlab/datasets/Dotti_B7H3CART_2026/fastqs}
 LICENSE=${DOTTI_RUN_TEST_LICENSE:-/proj/bgvincentlab/users/dbortone/licenses/mixcr/mi.license}

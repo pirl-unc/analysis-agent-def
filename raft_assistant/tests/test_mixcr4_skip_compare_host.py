@@ -21,7 +21,7 @@ import unittest
 
 SETUP = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = SETUP / "tools" / "mixcr4_skip_compare.sh"
-RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.7")
+RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.7")
 DATA = SETUP / "tests" / "data" / "mixcr4_skip_compare"
 NAME = "Xu_01_every10_200k"
 

@@ -21,7 +21,7 @@ TOY = REPO / "tests" / "nextflow_toys" / "reference_rerun"
 PROJECT = REPO / "projects" / "Hess_DH82_Neoantigen_2026"
 OVERLAY = PROJECT / "lens.canine.reference_rerun.v0_1_4.config"
 RELEASE = pathlib.Path(os.environ.get(
-    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4"))
+    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4"))
 ASSEMBLY = pathlib.Path(os.environ.get("LENS_ASSEMBLY", "/project/raft/lens_01/projects/lens_01"))
 VENV_BIN = RELEASE / "env" / "venv" / "bin"
 SCRATCH = REPO / "scratch"

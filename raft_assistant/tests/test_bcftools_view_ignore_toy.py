@@ -21,7 +21,7 @@ TOY = REPO / "tests" / "nextflow_toys" / "bcftools_view_ignore"
 OVERLAY = (REPO / "projects" / "Hess_DH82_Neoantigen_2026"
            / "lens.canine.bcftools_view_ignore.v0_1_4.config")
 RELEASE = pathlib.Path(os.environ.get(
-    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.4"))
+    "RAFT_RELEASE", "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.4"))
 ASSEMBLY = pathlib.Path(os.environ.get("LENS_ASSEMBLY", "/project/raft/lens_01/projects/lens_01"))
 MODULES = ASSEMBLY / "workflow" / "modules"
 VENV_BIN = RELEASE / "env" / "venv" / "bin"

@@ -22,7 +22,7 @@ import unittest
 
 SETUP = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = SETUP / "tools" / "mixcr4_umi_host_test.sh"
-RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.6")
+RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.6")
 DEV = pathlib.Path("/proj/bgvincentlab/users/dbortone/workflows_dev/repo/modules")
 
 SRUN = """#!/bin/sh

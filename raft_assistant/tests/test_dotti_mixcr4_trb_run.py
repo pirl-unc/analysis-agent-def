@@ -34,7 +34,7 @@ import dotti_mixcr4_trb_check  # noqa: E402
 
 SCRIPT = SETUP / "tools" / "dotti_mixcr4_trb_run.sh"
 D = SETUP / "projects" / "Dotti_B7H3CART_2026"
-RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.9")
+RELEASE = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.9")
 TAG = r"^N{9}(R1:*) \ ^(UMI:N{12})N{10}(R2:*)"
 
 LOCAL_PROFILE = """profiles {

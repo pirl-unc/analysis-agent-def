@@ -48,7 +48,7 @@
 # stand-ins. Leave them unset on the host.
 set -euo pipefail
 
-RELEASE=${MIXCR4_TEST_RELEASE:-/proj/bgvincentlab/users/dbortone/agent_resources/workflows/versions/v0.1.7}
+RELEASE=${MIXCR4_TEST_RELEASE:-/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/workflows/versions/v0.1.7}
 SETUP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 LICENSE=${MIXCR4_TEST_LICENSE:-/proj/bgvincentlab/users/dbortone/licenses/mixcr/mi.license}
 OUT_ROOT=${MIXCR4_TEST_OUT_ROOT:-/proj/bgvincentlab/users/dbortone/workflows_dev/test_runs/mixcr4_skip_compare}
