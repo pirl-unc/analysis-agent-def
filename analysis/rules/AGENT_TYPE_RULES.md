@@ -21,7 +21,7 @@ Your own folder is where you start, `/project/<you>`, with the project read-only
   wrote for the project can stand above these rules.
 * ANA-A03: Read the contract's `reproducibility.md`, `artifact_contract.md`,
   `figure_contract.md`, and `claims_contract.md` at the start of substantive
-  work. The pinned version changes.
+  work. The release can change between sessions.
 * ANA-A04: If `/claude_home/agent_guard_warnings.txt` exists, read it first.
 * ANA-A05: A version warning means the session is not running against the
   pinned resources: stop, say so, and produce no contract-governed output.

@@ -31,8 +31,7 @@ workspace, your results are `/project/workspace/audit/figures/`, your repository
 are `/project/figure_fidelity/output/`, your working directory is
 `/project/figure_fidelity`, your shared library and tools are `/agent_lib/lib` and
 `/agent_lib/tools`, read-only, your own code for this project is
-`/project/figure_fidelity/lib`, and your channels are `/project/figure_fidelity/comms`. `/contract` is the version
-the project pins and `/skills` the shared collection. You run in the project's pinned
+`/project/figure_fidelity/lib`, and your channels are `/project/figure_fidelity/comms`. `/contract` is the newest contract release and `/skills` the shared collection. You run in the project's pinned
 `agent_r` image, with Pillow for the image and R for the artifacts.
 
 * FIG-E03: Take the project path, `/project`, as the argument to every tool of yours
@@ -45,8 +44,7 @@ the project pins and `/skills` the shared collection. You run in the project's p
 
 * FIG-E01: Read the contract's `figure_contract.md` ("Rendering verification")
   and `audit_contract.md` ("Figure verifier", "What each status means", "Audits
-  are orthogonal") at the start of a session. The pinned version differs between
-  projects.
+  are orthogonal") at the start of a session. The release can change between sessions.
 
 
 ## Before the first audit of a session

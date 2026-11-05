@@ -73,7 +73,7 @@ collection.
 * STA-E01: Read the contract's `claims_contract.md`, `artifact_contract.md`
   ("Declared steps", "Characterization"), and `audit_contract.md` ("Statistical
   validation agent", "What each status means", "Audits are orthogonal") at the
-  start of a session. The pinned version differs between projects.
+  start of a session. The release can change between sessions.
 
 
 ## Before the first audit of a session

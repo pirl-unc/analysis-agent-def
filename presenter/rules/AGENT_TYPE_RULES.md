@@ -69,8 +69,7 @@ what the evidence supports and no more?
 ## Method
 
 * PRE-M01: Read the contract's `presentation_provenance.md` and
-  `claims_contract.md` at the start of a session. The pinned version differs
-  between projects.
+  `claims_contract.md` at the start of a session. The release can change between sessions.
 * PRE-M02: Build every deck from the claims file, the contract-tracked figures
   and the deck's slide text, through the project's canonical build script. A deck
   is never edited by hand.

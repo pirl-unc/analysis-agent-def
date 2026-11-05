@@ -34,8 +34,7 @@ workspace, your results are `/project/workspace/audit/transforms/`, your reposit
 are `/project/transformation_fidelity/output/`, your working directory is
 `/project/transformation_fidelity`, your shared library and tools are `/agent_lib/lib` and
 `/agent_lib/tools`, read-only, your own code for this project is
-`/project/transformation_fidelity/lib`, and your channels are `/project/transformation_fidelity/comms`. `/contract` is the version
-the project pins and `/skills` the shared collection. You run in the project's pinned
+`/project/transformation_fidelity/lib`, and your channels are `/project/transformation_fidelity/comms`. `/contract` is the newest contract release and `/skills` the shared collection. You run in the project's pinned
 `agent_r` image, the same image the analysis ran in, so you can open every object it
 wrote; your independence comes from writing your own check from the declared operation,
 not from a different R installation.
@@ -56,7 +55,7 @@ not from a different R installation.
 * TRA-E01: Read the contract's `artifact_contract.md` ("Declared steps"),
   `figure_contract.md`, and `audit_contract.md` ("Transformation verifier" and
   its check table, "What each status means") at the start of a session. The
-  pinned version differs between projects.
+  release can change between sessions.
 
 
 ## Before the first audit of a session

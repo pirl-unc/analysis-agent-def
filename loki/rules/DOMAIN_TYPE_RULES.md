@@ -24,8 +24,7 @@ The third of this agent's rule tiers, under `AGENT_TYPE_RULES.md`, which governs
 * LOK-E02: Read the contract's `artifact_contract.md`, `figure_contract.md`,
   `claims_contract.md` and `audit_contract.md` at the start of a session. What a
   manifest must declare tells you what a fault can contradict, and the audit
-  roles tell you which auditor a fault is aimed at. The pinned version differs
-  between projects.
+  roles tell you which auditor a fault is aimed at. The release can change between sessions.
 * LOK-R06: Make each fault with the right tool: edit a manifest or the claims
   with `mutate.py <run> set-yaml`; swap a file with `replace-file`; change a
   data object or a table with an R script that sources

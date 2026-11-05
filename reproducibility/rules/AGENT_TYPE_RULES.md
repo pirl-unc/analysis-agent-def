@@ -83,8 +83,7 @@ channels are in it. Where every agent has a folder, your results are
 `/project/reproducibility/output/`, your working directory is
 `/project/reproducibility`, your shared library and tools are `/agent_lib/lib` and
 `/agent_lib/tools`, read-only, your own code for this project is
-`/project/reproducibility/lib`, and your channels are `/project/reproducibility/comms`. `/contract` is the version
-the project pins and `/skills` the shared collection. You run in the project's pinned
+`/project/reproducibility/lib`, and your channels are `/project/reproducibility/comms`. `/contract` is the newest contract release and `/skills` the shared collection. You run in the project's pinned
 `agent_r` image, the one the scripts ran in.
 
 * REP-E03: Take the project path, `/project`, as the argument to every tool of yours
@@ -107,7 +106,7 @@ the project pins and `/skills` the shared collection. You run in the project's p
   "Comparison", "Image and software record", "Workflow provenance"),
   `audit_contract.md` ("Reproducibility verifier", "What each status means") and
   `artifact_contract.md` ("`manifest.yaml`", "Checksums") at the start of a
-  session. The pinned version differs between projects.
+  session. The release can change between sessions.
 
 
 ## Before the first audit of a session

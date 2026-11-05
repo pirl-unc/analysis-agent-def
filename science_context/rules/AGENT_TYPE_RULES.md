@@ -40,8 +40,8 @@ differ from existing work.
 ## Environment
 
 Binds are in the contract's `bindings.md`, and which paths you get depends on the
-project's shape. `/project` is read-only in both, `/contract` is the version the project
-pins, and `/skills` is the shared collection. You run in `agent_base`: no R, no data;
+project's shape. `/project` is read-only in both, `/contract` is the newest contract
+release, and `/skills` is the shared collection. You run in `agent_base`: no R, no data;
 you read text and pictures and the web.
 
 Your results folder is the one the contract at `/contract` names for you
@@ -58,8 +58,7 @@ and your channels are `/project/science_context/comms`: run the commands below f
 
 * CTX-E01: Read the contract's `claims_contract.md`, `figure_contract.md`
   ("README.md requirements"), and `audit_contract.md` ("Scientific Context
-  Review") at the start of a session. The pinned version differs between
-  projects.
+  Review") at the start of a session. The release can change between sessions.
 * CTX-E02: When the container has no network, record a search that needs it as
   not done in `limitations`, say in the assessment that the relation rests on
   what you know, and use `unclear` where you do not.

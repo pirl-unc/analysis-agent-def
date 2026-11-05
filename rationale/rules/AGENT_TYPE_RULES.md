@@ -53,8 +53,7 @@ collection. You run in `agent_base`: no R, no data; you read text.
 * RAT-E01: Read the contract's `artifact_contract.md` ("README.md
   requirements", "Declared steps"), `figure_contract.md`, `claims_contract.md`,
   and `audit_contract.md` ("Rationale verifier", "What each status means",
-  "Audits are orthogonal", "The audit view") at the start of a session. The pinned version differs
-  between projects.
+  "Audits are orthogonal", "The audit view") at the start of a session. The release can change between sessions.
 * RAT-E02: Use Claude Code's web tools for the literature when the container
   has network.
 * RAT-E03: When it has none, a citation check that needs the paper is `NOT_RUN`
