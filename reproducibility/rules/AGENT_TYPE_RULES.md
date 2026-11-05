@@ -64,7 +64,7 @@ channels are in it. Where every agent has a folder, your results are
 
 ## Before the first audit of a session
 
-* REP-B01: `python3 <your tools>/test_repro_result.py` must end with `0 expectation(s) failed`. If it does not, audit nothing with it: give the failing expectations in your report and in an outbox item. Where your library is your own repository's (one workspace), fix it first and say so in the report instead.
+* REP-B01: Your self-test is `python3 <your tools>/test_repro_result.py` (`GEN-K06`).
 * REP-B02: `python3 <your tools>/install_lib.py /project` copies `lib/` into your results folder with its commit; verification scripts import the helpers from there, never from where your library is bound.
 * REP-B08: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `/project/reproducibility/lib/` with its test, never in the shared library. `install_lib.py` copies it into your results beside the shared code.
 * REP-B03: `python3 <your tools>/list_subjects.py /project` shows `PROJECT` (HEAD, whether its Git working tree is clean, the run instructions found) and every artifact and figure (whether its recorded script still has the recorded checksum, the image it records, whether the software record matches the lock, whether its result is missing or stale).

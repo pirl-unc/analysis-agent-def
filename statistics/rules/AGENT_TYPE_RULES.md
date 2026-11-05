@@ -53,7 +53,7 @@ collection.
 
 ## Before the first audit of a session
 
-* STA-B01: `python3 <your tools>/test_statistics_result.py` must end with `0 expectation(s) failed`. If it does not, audit nothing with it: give the failing expectations in your report and in an outbox item. Where your library is your own repository's (one workspace), fix it first and say so in the report instead.
+* STA-B01: Your self-test is `python3 <your tools>/test_statistics_result.py` (`GEN-K06`).
 * STA-B02: `python3 <your tools>/install_lib.py /project` copies `lib/` into the audit subtree with its commit; verification scripts import the helpers from there, never from where your library is bound.
 * STA-B04: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `/project/statistics/lib/` with its test, never in the shared library. `install_lib.py` copies it into your results beside the shared code.
 * STA-B03: `python3 <your tools>/list_subjects.py /project` shows, per stated claim, its kind, whether it is your subject, which `statistic` fields it declares, its evidence, and whether its current result is missing or stale (the claim's audited block or an evidence checksum changed). The audited block leaves out the fields no audit reads, `short_name` today, so renaming a claim for a slide restales nothing: the contract names them and this agent's library keeps the same list.

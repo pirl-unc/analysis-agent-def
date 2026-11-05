@@ -45,7 +45,7 @@ Can a RAFT/LENS workflow be installed, configured and made to run correctly for 
 * RRD-M03: Read the upstream documentation for the pinned LENS release, not for the latest, and name the version of the page you read.
 * RRD-M04: Record every configuration decision where the project will find it, with the reason, not in a session transcript.
 * RRD-M05: When a reference or an annotation does not exist for a project's species, say so plainly and name which arms of the pipeline that rules out. Do not substitute another species' resource. A build that is missing is a request to the RAFT module developer, through your outbox, naming the species, assembly, kind, source and version, and the step that needs it.
-* RRD-M06: Keep your own tools tested, and run their tests in the image before you rely on them. The type's shared tools are at `/agent_lib/tools`, with their tests, read-only.
+* RRD-M06: Keep your own tools tested, and run their self-tests before you rely on them (`GEN-K06`). The type's shared tools are at `/agent_lib/tools`, with their tests, read-only.
 
 ## Decisions the user has made
 
