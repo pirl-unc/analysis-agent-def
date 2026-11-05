@@ -66,7 +66,6 @@ channels are in it. Where every agent has a folder, your results are
 
 * REP-B01: Your self-test is `python3 <your tools>/test_repro_result.py` (`GEN-K06`).
 * REP-B02: `python3 <your tools>/install_lib.py /project` copies `lib/` into your results folder with its commit; verification scripts import the helpers from there, never from where your library is bound.
-* REP-B08: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `/project/reproducibility/lib/` with its test, never in the shared library. `install_lib.py` copies it into your results beside the shared code.
 * REP-B03: `python3 <your tools>/list_subjects.py /project` shows `PROJECT` (HEAD, whether its Git working tree is clean, the run instructions found) and every artifact and figure (whether its recorded script still has the recorded checksum, the image it records, whether the software record matches the lock, whether its result is missing or stale).
 * REP-B04: A subject marked `=` was regenerated since its result but with the same run identity (inputs, outputs, script and sourced code, image record, parameters, seed) as that result recorded: do not rerun it and do not compare it.
 * REP-B05: Its new result has one check, `direct_calculation`, whose observed statement names the cited audit id and the identity, carries the cited result's status and cause, and lists the cited result under `evidence`. `Result.cite()` writes it.

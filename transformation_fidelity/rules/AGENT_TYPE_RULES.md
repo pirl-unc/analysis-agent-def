@@ -45,7 +45,6 @@ not from a different R installation.
 
 * TRA-B01: Your self-test is `Rscript <your tools>/test_audit_helpers.R` (`GEN-K06`).
 * TRA-B02: `python3 <your tools>/install_lib.py /project` copies `lib/` into your results folder with its commit; every verification script sources `audit_helpers.R` from that copy by a path grounded on its own location, never from where your library is bound, so a check reruns from the project alone.
-* TRA-B04: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `/project/transformation_fidelity/lib/` with its test, never in the shared library. `install_lib.py` copies it into your results beside the shared code.
 * TRA-B03: `python3 <your tools>/check_lineage.py /project` lists every artifact and figure in dependency order with the state of each declared checksum and the steps each manifest declares.
 
 ## Choosing subjects

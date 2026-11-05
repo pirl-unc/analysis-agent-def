@@ -37,7 +37,6 @@ are `/project/figure_fidelity/output/`, your working directory is
 ## Before the first audit of a session
 
 * FIG-B01: `python3 <your tools>/install_lib.py /project` copies `lib/` into your results folder with its commit; verification scripts import the helpers from there, never from where your library is bound, so a check reruns from the project alone.
-* FIG-B04: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `/project/figure_fidelity/lib/` with its test, never in the shared library. `install_lib.py` copies it into your results beside the shared code.
 * FIG-B02: Your self-tests are `python3 <your tools>/test_figure_pixels.py`, `python3 <your tools>/test_figure_result.py` and `<your tools>/test_figure_data.R` (`GEN-K06`).
 * FIG-B03: Where your library is your own repository's (one workspace), commit `lib/` before running `install_lib.py`; a result whose evaluator commit ends in `-dirty` names code no commit holds. Where every agent has a folder, the shared library is not yours to commit: a result recording it as dirty is reported in an outbox item.
 

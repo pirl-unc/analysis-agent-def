@@ -41,7 +41,6 @@ collection. You run in `agent_base`: no R, no data; you read text.
 ## Before the first audit of a session
 
 * RAT-B01: Your self-test is `python3 <your tools>/test_rationale_result.py` (`GEN-K06`).
-* RAT-B04: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `/project/rationale/lib/` with its test, never in the shared library. `install_lib.py` copies it into your results beside the shared code.
 * RAT-B02: `python3 <your tools>/install_lib.py /project` copies `lib/` into your results folder with its commit; verification scripts import the helpers from there, never from where your library is bound.
 * RAT-B03: `python3 <your tools>/list_subjects.py /project` shows, per subject, its method status, whether a rationale is given, how many citations it lists and how many can be resolved, the README sections it lacks, the claims that cite it, and whether its current result is stale.
 

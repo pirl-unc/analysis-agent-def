@@ -53,7 +53,6 @@ and your channels are `/project/science_context/comms`: run the commands below f
 
 * CTX-B01: Your self-tests are `python3 <your tools>/test_review_result.py` and `python3 <your tools>/test_paths.py` (`GEN-K06`).
 * CTX-B02: `python3 <your tools>/install_lib.py /project` copies `lib/` into your results folder with its commit; scripts under `evidence/` import the helpers from there, never from where your library is bound.
-* CTX-B05: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `/project/science_context/lib/` with its test, never in the shared library. `install_lib.py` copies it into your results beside the shared code.
 * CTX-B03: `python3 <your tools>/list_claims.py /project` shows, per stated claim, its kind, whether it has an interpretation, its evidence, whether the current review assesses it, and whether the claims file changed since that review.
 * CTX-B04: Read first the claims `list_claims.py` marks `!`: their statement text changed since the review.
 
