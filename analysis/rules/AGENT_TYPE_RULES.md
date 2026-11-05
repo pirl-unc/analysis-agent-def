@@ -184,3 +184,4 @@ Your own folder is where you start, `/project/<you>`, with the project read-only
   `comms/commit_message.md`. The host commits your folder with it once your
   session has ended, and the message file is consumed.
 * ANA-X04: Print no commit command.
+* ANA-X05: Follow the `session-checkouts` skill before changing any file in your folder.
