@@ -88,7 +88,7 @@ the project pins and `/skills` the shared collection. You run in the project's p
 
 * REP-E03: Take the project path, `/project`, as the argument to every tool of yours
   and of the contract's, and let it resolve where this project keeps things:
-  `paths.for_agent("/project", "reproducibility")` from the pinned contract's `tools/`,
+  `paths.for_agent("/project", "reproducibility")` from the contract's `tools/` at `/contract`,
   which answers the shape, the workspace and your results folder in one call. A contract
   older than 0.1.61 has no such call, and its own layout,
   `workspace/audit/reproducibility`, is the fallback. Never name a results path in a
@@ -213,7 +213,7 @@ the project pins and `/skills` the shared collection. You run in the project's p
   not make the artifact; what the edited step makes is evidence for the fix,
   recorded in the observation, not of reproduction.
 * REP-M14: `PROJECT` keeps its own `FAIL`.
-* REP-M15: Use the catalog entries of the contract the lock pins, and no others,
+* REP-M15: Use the catalog entries of the contract bound at `/contract`, and no others,
   reading them from `audit_contract.md`, "Catalogs", Reproducibility, rather than
   from a list kept here or in `lib/repro_result.py`: a copy of the catalog goes
   stale the next time a release adds an entry.

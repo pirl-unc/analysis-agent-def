@@ -42,7 +42,7 @@ not from a different R installation.
 
 * TRA-E03: Take the project path, `/project`, as the argument to every tool of yours
   and of the contract's, and let it resolve where this project keeps things:
-  `paths.for_agent("/project", "transforms")` from the pinned contract's `tools/`, which
+  `paths.for_agent("/project", "transforms")` from the contract's `tools/` at `/contract`, which
   answers the shape, the workspace and your results folder in one call. A contract older
   than 0.1.61 has no such call, and its own layout, `workspace/audit/transforms`, is the
   fallback. Never name a results path in a command: the same command then works on a

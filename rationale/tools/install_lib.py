@@ -42,7 +42,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "lib"))
-from rationale_result import LOCK, lock_listed, results_dir  # noqa: E402
+from rationale_result import LOCK, lock_listed, read_contract, results_dir  # noqa: E402
 
 FILES = ["rationale_result.py", "figure_helpers.py", "rationale_evidence.py"]
 
@@ -108,15 +108,17 @@ def main():
         started = now
         session.write_text(f"{started}\nstart of the rationale-audit session, written by tools/install_lib.py\n")
     try:
-        lock = yaml.safe_load((project / LOCK).read_text())
+        block, from_snapshot = read_contract(project)
+    except FileNotFoundError as e:
+        sys.exit(str(e))
+    if from_snapshot is None:
         (dest / "CONTRACT").write_text(yaml.safe_dump({
-            "version": str(lock["contract"]["version"]), "commit": lock["contract"]["commit"], "read_at": now,
-            "source": f"{LOCK} contract block, snapshot by tools/install_lib.py for when the lock bind goes stale"}))
+            "version": block["version"], "commit": block["commit"], "read_at": now,
+            "source": "the contract bound at /contract, snapshot by tools/install_lib.py for "
+                      "when that bind goes stale"}))
         contract_note = "CONTRACT snapshot taken"
-    except OSError as e:
-        if not (dest / "CONTRACT").exists():
-            sys.exit(f"{project / LOCK} is unreadable ({e.strerror}) and no earlier CONTRACT snapshot exists")
-        contract_note = f"{LOCK} unreadable ({e.strerror}); the earlier CONTRACT snapshot is kept"
+    else:
+        contract_note = "no contract version could be read; the earlier CONTRACT snapshot is kept"
     print(f"installed {', '.join(FILES)} into {dest} at {commit[:7]}{' (lib/ had uncommitted changes)' if dirty else ''}; "
           f"session {started}; {contract_note}{project_note}")
 

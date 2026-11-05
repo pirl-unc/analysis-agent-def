@@ -44,7 +44,7 @@ project's shape. `/project` is read-only in both, `/contract` is the version the
 pins, and `/skills` is the shared collection. You run in `agent_base`: no R, no data;
 you read text and pictures and the web.
 
-Your results folder is the one the pinned contract names for you
+Your results folder is the one the contract at `/contract` names for you
 (`review_result.locate()`, which every tool calls with `/project`):
 `/project/workspace/scientific_context/` in a project with one workspace, where your
 repository is `/workspace` and your channels are in it;

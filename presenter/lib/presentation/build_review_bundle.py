@@ -69,12 +69,18 @@ from verification import claim_lines, bound_lines, evidence_ids, short_names  # 
 # The contract's own audit_view.py is the one place staleness is defined, by content identity,
 # not only by output checksum (audit_contract.md, "Results and staleness"); read once here so
 # the audit rows this bundle carries match it exactly. Path resolution follows
-# scripts/validate_manifests.py: /contract in the container, the lock's contract.path on the
-# host, where the lock sits beside the workspace.
+# scripts/validate_manifests.py: /contract in the container, and on the host the path a lock
+# names, where it names one; no lock pins a contract, so a build on the host whose lock names
+# none says so rather than failing on a missing key.
 _CONTRACT = Path("/contract")
 _lock = yaml.safe_load(lock_of(ROOT).read_text())
 if not (_CONTRACT / "VERSION").exists():
-    _CONTRACT = Path(_lock["contract"]["path"])
+    _named = str((_lock.get("contract") or {}).get("path") or "")
+    if not _named:
+        raise SystemExit("build_review_bundle.py: no contract at /contract and the project's lock "
+                         "names none; run it in the agent container, or bind a contract release "
+                         "at /contract.")
+    _CONTRACT = Path(_named)
 # The writing skills in force and the skills collection's commit, named beside what this
 # bundle already records about how the analysis was produced (0.1.42,
 # presentation_provenance.md, "Transparency"), read here rather than typed in, as the decks do.

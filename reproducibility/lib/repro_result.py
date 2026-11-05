@@ -446,6 +446,25 @@ def skills_commit():
         return ""
 
 
+def contract_block(lock=None, contract=None):
+    """The contract a result records: the release this session has bound.
+
+    No lock pins a contract: every project reads the newest release, so the version and
+    commit come from the release bound at `/contract`, which is the contract this
+    evaluation interpreted. A lock that does name one, as a copy made for an adversarial
+    run can, is the fallback.
+    """
+    folder = Path(contract) if contract else contract_dirs()[0]
+    read = lambda name: (folder / name).read_text().strip() if (folder / name).exists() else ""
+    version, commit = read("VERSION"), read("RELEASE_COMMIT")
+    named = (lock or {}).get("contract") or {}
+    version = version or str(named.get("version") or "")
+    commit = commit or str(named.get("commit") or "")
+    if version and not version.startswith("v"):
+        version = f"v{version}"
+    return {"version": version, "commit": commit}
+
+
 class Result:
     def __init__(self, subject_id, project_root, rerun, evaluator_name=EVALUATOR):
         self.project_root = Path(project_root).resolve()
@@ -493,7 +512,7 @@ class Result:
             "audit_type": "reproducibility",
             "evaluated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+0000"),
             "evaluator": {"name": evaluator_name, "commit": commit, "skills_commit": skills_commit()},
-            "contract": {"version": str(lock["contract"]["version"]), "commit": lock["contract"]["commit"]},
+            "contract": contract_block(lock),
             "subjects": [subject],
             "rerun": dict(rerun),
             "status": "NOT_RUN",

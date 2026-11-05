@@ -501,6 +501,25 @@ def skills_commit(path="/skills"):
     return _git(path, "rev-parse", "HEAD") or _head_from_files(path)
 
 
+def contract_block(lock=None, contract=None):
+    """The contract a result records: the release this session has bound.
+
+    No lock pins a contract: every project reads the newest release, so the version and
+    commit come from the release bound at `/contract`, which is the contract this
+    evaluation interpreted. A lock that does name one, as a copy made for an adversarial
+    run can, is the fallback.
+    """
+    folder = Path(contract) if contract else figure_paths.CONTRACT
+    read = lambda name: (folder / name).read_text().strip() if (folder / name).exists() else ""
+    version, commit = read("VERSION"), read("RELEASE_COMMIT")
+    named = (lock or {}).get("contract") or {}
+    version = version or str(named.get("version") or "")
+    commit = commit or str(named.get("commit") or "")
+    if version and not version.startswith("v"):
+        version = f"v{version}"
+    return {"version": version, "commit": commit}
+
+
 class Result:
     def __init__(self, figure_id, project_root, evaluator_name="figure-fidelity-audit"):
         self.project_root = Path(project_root).resolve()
@@ -525,12 +544,12 @@ class Result:
         if identity:
             subject["identity"] = identity
         else:
-            # No --components support in the pinned contract's subject_identity.py:
+            # No --components support in the bound contract's subject_identity.py:
             # fall back to the coarse whole-subject hash (contract 0.1.37-0.1.41).
             subject["identity_sha256"] = identity_sha256(fig_dir, self.project_root)
         self.doc = {
             "audit_id": self._audit_id(png.get("sha256", ""), manifest.get("created_at"), identity,
-                                       lock["contract"]["version"]),
+                                       contract_block(lock)["version"]),
             "audit_type": "figure",
             "evaluated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+0000"),
             # The skills collection is one unversioned checkout bound at /skills, so
@@ -538,7 +557,7 @@ class Result:
             # host, or in an image whose Git predates the checkout's format).
             "evaluator": {"name": evaluator_name, "commit": commit,
                           "skills_commit": skills_commit()},
-            "contract": {"version": str(lock["contract"]["version"]), "commit": lock["contract"]["commit"]},
+            "contract": contract_block(lock),
             "subjects": [subject],
             "status": "NOT_RUN",
             "upstream": {"transformation": self._upstream("transforms")},

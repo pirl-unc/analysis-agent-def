@@ -15,6 +15,7 @@ tools/write_verification.py, where undeclared_findings() and the spec's
 undeclared_findings key catch it.
 """
 import inspect
+import os
 import subprocess
 import sys
 import tempfile
@@ -149,8 +150,12 @@ with tempfile.TemporaryDirectory() as tmp:
     (ws / "artifacts/A01_thing/manifest.yaml").write_text((ws / "artifacts/A01_thing/manifest.yaml").read_text().replace("# edited\n", ""))
     rr.Result("A01", root).write()   # back to an empty current result for the listing checks below
 
-    # An unreadable lock (here a directory in its place, standing in for a stale single-file
-    # bind) falls back to the CONTRACT snapshot install_lib.py wrote, with a limitation.
+    # No contract to read, neither the bind nor the lock (here a directory in the lock's
+    # place, standing in for a stale single-file bind): the result falls back to the
+    # CONTRACT snapshot install_lib.py wrote, with a limitation. The bind is pointed at a
+    # folder holding no release, so the case reads the same in an auditor's container,
+    # where /contract is a real one, as it does on the host.
+    os.environ["RATIONALE_CONTRACT_BIND"] = str(root / "no_contract_bind")
     r = subprocess.run([sys.executable, str(HERE / "tools/install_lib.py"), str(root), "--same-session"],
                        capture_output=True, text=True)
     expect(r.returncode == 0 and "CONTRACT snapshot taken" in r.stdout, f"install_lib.py snapshots the lock ({r.stdout.strip()[-80:]}{r.stderr.strip()[-200:]})")
@@ -165,7 +170,7 @@ with tempfile.TemporaryDirectory() as tmp:
     expect(rr.project_root_from(ws / "audit/rationale/A01/verification/x.py") == root, "project_root_from() still finds the root")
     res4 = rr.Result("A01", root)
     expect(res4.doc["contract"] == {"version": "v0.1.25", "commit": "0" * 40}, "the contract identity comes from the snapshot")
-    expect(len(res4.doc["limitations"]) == 1 and "unreadable" in res4.doc["limitations"][0], "the fallback is recorded as a limitation")
+    expect(len(res4.doc["limitations"]) == 1 and "snapshot" in res4.doc["limitations"][0], "the fallback is recorded as a limitation")
     r = subprocess.run([sys.executable, str(HERE / "tools/install_lib.py"), str(root), "--same-session"],
                        capture_output=True, text=True)
     expect(r.returncode == 0 and "snapshot is kept" in r.stdout, "install_lib.py keeps the snapshot when the lock is unreadable")

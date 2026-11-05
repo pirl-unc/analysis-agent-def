@@ -222,8 +222,8 @@ def contract_bind():
 
 
 def paths_tool(project_root):
-    """The pinned contract's tools/paths.py, or None when the contract has none: the
-    lock's contract path first (the version the project pins, on the host), then the bind."""
+    """The contract's tools/paths.py, or None when the contract has none: the path a lock
+    names first, where it names one, and then the bind."""
     try:
         lock = yaml.safe_load((Path(project_root) / LOCK).read_text()) or {}
     except (OSError, yaml.YAMLError):
@@ -358,27 +358,42 @@ def lib_dir_from(project_root):
 
 
 def read_contract(project_root):
-    """The lock's `contract` block, or the session-start snapshot when the lock is unreadable.
+    """The contract a result records: the release bound at `/contract`, or the
+    session-start snapshot when that release says nothing about itself.
 
-    Returns (block, note): note is None when the lock itself was read, otherwise the
-    sentence to record as a limitation. tools/install_lib.py writes the snapshot,
-    lib/CONTRACT, from the lock at session start; a result that falls back to it
-    records the identity this session started under, not what the host may have
-    re-pinned since."""
+    No lock pins a contract: every project reads the newest release, so the version and
+    commit are read from the release this session bound, which is the contract the audit
+    interpreted. A lock that does name one, as a copy made for an adversarial run can, is
+    read next.
+
+    Returns (block, note): note is None when the version was read from the release or the
+    lock, otherwise the sentence to record as a limitation. tools/install_lib.py writes
+    the snapshot, lib/CONTRACT, at session start; a result that falls back to it records
+    the identity this session started under."""
     root = Path(project_root)
-    try:
-        lock = yaml.safe_load((root / LOCK).read_text())
-        return {"version": str(lock["contract"]["version"]), "commit": lock["contract"]["commit"]}, None
-    except OSError as e:
-        snapshot = lib_dir_from(root) / "CONTRACT"
-        if not snapshot.exists():
-            raise FileNotFoundError(f"{root / LOCK} is unreadable ({e.strerror}) and no {snapshot} snapshot exists") from e
-        snap = yaml.safe_load(snapshot.read_text())
-        block = {"version": str(snap["version"]), "commit": snap["commit"]}
-        note = (f"{LOCK} was unreadable when this result was written ({e.strerror}); the contract "
-                f"version and commit are the snapshot lib/CONTRACT that tools/install_lib.py took "
-                f"from the lock at {snap.get('read_at', 'session start')}")
-        return block, note
+    bound = contract_bind()
+    read = lambda name: (bound / name).read_text().strip() if (bound / name).exists() else ""
+    version, commit = read("VERSION"), read("RELEASE_COMMIT")
+    if not version:
+        try:
+            lock = yaml.safe_load((root / LOCK).read_text()) or {}
+        except (OSError, yaml.YAMLError):
+            lock = {}
+        named = lock.get("contract") or {}
+        version, commit = str(named.get("version") or ""), str(named.get("commit") or "")
+    if version:
+        return {"version": version if version.startswith("v") else f"v{version}",
+                "commit": commit}, None
+    snapshot = lib_dir_from(root) / "CONTRACT"
+    if not snapshot.exists():
+        raise FileNotFoundError(f"neither {bound} nor {root / LOCK} names a contract version "
+                                f"and no {snapshot} snapshot exists")
+    snap = yaml.safe_load(snapshot.read_text())
+    block = {"version": str(snap["version"]), "commit": snap["commit"]}
+    note = (f"neither the contract bound at {bound} nor {LOCK} named a version when this result "
+            f"was written; the contract version and commit are the snapshot lib/CONTRACT that "
+            f"tools/install_lib.py took at {snap.get('read_at', 'session start')}")
+    return block, note
 
 
 # The identity components the rationale verifier reads (audit_contract.md, "Results and

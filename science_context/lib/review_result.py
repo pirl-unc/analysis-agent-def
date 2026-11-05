@@ -277,6 +277,26 @@ def read_lock(project_root):
         ) from e
 
 
+def contract_block(lock=None, contract=None):
+    """The contract a review records: the release this session has bound.
+
+    No lock pins a contract: every project reads the newest release, so the version and
+    commit come from the release bound at `/contract`, which is the contract this review
+    interpreted. A lock that does name one, as a copy made for an adversarial run can, is
+    the fallback. A contract the caller names outright is recorded as given and does not
+    come through here.
+    """
+    folder = Path(contract) if contract else CONTRACT_DIR
+    read = lambda name: (folder / name).read_text().strip() if (folder / name).exists() else ""
+    version, commit = read("VERSION"), read("RELEASE_COMMIT")
+    named = (lock or {}).get("contract") or {}
+    version = version or str(named.get("version") or "")
+    commit = commit or str(named.get("commit") or "")
+    if version and not version.startswith("v"):
+        version = f"v{version}"
+    return {"version": version, "commit": commit}
+
+
 class Review:
     def __init__(self, project_root, evaluator_name=EVALUATOR, contract=None):
         self.project_root = Path(project_root)
@@ -295,7 +315,7 @@ class Review:
             "review_id": self._review_id(),
             "reviewed_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+0000"),
             "evaluator": {"name": evaluator_name, "commit": commit, "skills_commit": skills_commit()},
-            "contract": {"version": str(lock["contract"]["version"]), "commit": lock["contract"]["commit"]},
+            "contract": dict(contract) if contract else contract_block(lock),
             "claims_file": {"path": project_relative(self.project_root, claims_path(self.project_root)), "sha256": sha256_of(claims_path(self.project_root))},
             "artifacts": artifact_records(self.project_root, self.claims),
             "figures": figure_records(self.project_root, self.claims),

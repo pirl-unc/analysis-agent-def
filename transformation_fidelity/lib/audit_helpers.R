@@ -1295,8 +1295,8 @@ audit_code_check <- function(script, operations, missing = character(), evidence
 }
 
 # The evaluator and contract blocks every result carries: this repository's
-# commit, the skills version, and the contract version and commit the project's
-# lock names. Read once per script, so no result hand-copies a commit.
+# commit, the skills version, and the version and commit of the contract bound at
+# /contract. Read once per script, so no result hand-copies a commit.
 # The commit a checkout sits on, read from .git rather than through the git
 # program, which refuses a repository whose extensions it does not know.
 audit_git_head <- function(dir) {
@@ -1323,8 +1323,7 @@ audit_git_head <- function(dir) {
 # auditor's repository being bound; otherwise the HEAD of the repository whose
 # lib/ this file was sourced from, wherever that repository is bound.
 audit_session <- function(project = "/project", repo = if (is.na(lib)) "/workspace" else dirname(lib),
-                          skills = "/skills", lib = audit_lib_dir) {
-    lock <- yaml::read_yaml(file.path(project, "contract.lock.yaml"))
+                          skills = "/skills", lib = audit_lib_dir, contract = "/contract") {
     install <- if (is.na(lib)) "" else file.path(lib, "INSTALL.yaml")
     if (file.exists(install)) {
         inst <- yaml::read_yaml(install)
@@ -1335,8 +1334,29 @@ audit_session <- function(project = "/project", repo = if (is.na(lib)) "/workspa
     }
     list(evaluator = list(name = "transformation-fidelity-audit", commit = commit,
                           skills_commit = audit_git_head(skills)),
-         contract = list(version = lock$contract$version, commit = lock$contract$commit),
+         contract = audit_contract_block(project, contract),
          workspace_dirty = dirty)
+}
+
+# The contract a result records: the release bound at /contract. No lock pins a
+# contract, every project reading the newest release, so the version and commit are
+# the bound release's own VERSION and RELEASE_COMMIT, which is the contract this
+# audit interpreted. A lock that does name one, as a copy made for an adversarial
+# run can, is the fallback.
+audit_contract_block <- function(project = "/project", contract = "/contract") {
+    read_one <- function(name) {
+        path <- file.path(contract, name)
+        if (file.exists(path)) trimws(readLines(path, warn = FALSE)[1]) else ""
+    }
+    version <- read_one("VERSION"); commit <- read_one("RELEASE_COMMIT")
+    if (!nzchar(version)) {
+        lock_file <- file.path(project, "contract.lock.yaml")
+        named <- if (file.exists(lock_file)) yaml::read_yaml(lock_file)$contract else NULL
+        version <- if (is.null(named$version)) "" else as.character(named$version)
+        commit <- if (is.null(named$commit)) "" else as.character(named$commit)
+    }
+    if (nzchar(version) && !startsWith(version, "v")) version <- paste0("v", version)
+    list(version = version, commit = commit)
 }
 
 # The identity components this audit reads, as the contract's
@@ -1347,7 +1367,7 @@ audit_session <- function(project = "/project", repo = if (is.na(lib)) "/workspa
 # characterization), and `narrative` (the README), because the `counts` check
 # recomputes every count the README states and the `code` check matches operations
 # against it (D-118). `reasons` is left out: an edit to a rationale does not change
-# what this audit checked, so it leaves the result current. NULL when the pinned
+# what this audit checked, so it leaves the result current. NULL when the bound
 # contract has no such tool.
 audit_identity_components <- function(subject_dir, project = "/project", contract = "/contract",
                                       components = c("content", "execution", "declarations", "narrative")) {

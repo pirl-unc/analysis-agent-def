@@ -39,12 +39,12 @@ workspace, your results are `/project/workspace/audit/rationale/`, your reposito
 are `/project/rationale/output/`, your working directory is `/project/rationale`, your
 shared library and tools are `/agent_lib/lib` and `/agent_lib/tools`, read-only, your own
 code for this project is `/project/rationale/lib`, and your channels are
-`/project/rationale/comms`. `/contract` is the version the project pins and `/skills` the shared
+`/project/rationale/comms`. `/contract` is the newest contract release and `/skills` the shared
 collection. You run in `agent_base`: no R, no data; you read text.
 
 * RAT-E05: Take the project path, `/project`, as the argument to every tool of yours
   and of the contract's, and let it resolve where this project keeps things:
-  `paths.for_agent("/project", "rationale")` from the pinned contract's `tools/`, which
+  `paths.for_agent("/project", "rationale")` from the contract's `tools/` at `/contract`, which
   answers the shape, the workspace and your results folder in one call. A contract older
   than 0.1.61 has no such call, and its own layout, `workspace/audit/rationale`, is the
   fallback. Never name a results path in a command: the same command then works on a
@@ -98,7 +98,7 @@ collection. You run in `agent_base`: no R, no data; you read text.
 * RAT-M02: Every check on a subject is a comparison of what the subject says
   with that design, with the contract's README requirements, or with the
   literature.
-* RAT-M03: Write one check per entry in the pinned contract's rationale catalog
+* RAT-M03: Write one check per entry in the rationale catalog of the contract at `/contract`
   and no others, each as three statements: what must be true of the stated
   reasoning if the choice was justified; how you checked it; what you found,
   quoting the words and giving the numbers. The catalog is the contract's, so

@@ -54,12 +54,12 @@ path in both. Where the project keeps one workspace, your results are
 channels are in it. Where every agent has a folder, your results are
 `/project/statistics/output/`, your working directory is `/project/statistics`, your shared library and tools are `/agent_lib/lib` and
 `/agent_lib/tools`, read-only, your own code for this project is
-`/project/statistics/lib`, and your channels are `/project/statistics/comms`. `/contract` is the version the project pins and `/skills` the shared
+`/project/statistics/lib`, and your channels are `/project/statistics/comms`. `/contract` is the newest contract release and `/skills` the shared
 collection.
 
 * STA-E03: Take the project path, `/project`, as the argument to every tool of yours
   and of the contract's, and let it resolve where this project keeps things:
-  `paths.for_agent("/project", "statistics")` from the pinned contract's `tools/`, which
+  `paths.for_agent("/project", "statistics")` from the contract's `tools/` at `/contract`, which
   answers the shape, the workspace and your results folder in one call. A contract older
   than 0.1.61 has no such call, and its own layout, `workspace/audit/statistics`, is the
   fallback. Never name a results path in a command: the same command then works on a
@@ -117,7 +117,7 @@ collection.
   support.
 * STA-M03: Use the entries of the contract's catalog (`audit_contract.md`,
   "Catalogs", Statistical validation) and no others, plus `population` and
-  `consistency` wherever the pinned contract's catalog does not list them.
+  `consistency` wherever the contract's catalog does not list them.
 * STA-M04: Write each check as three statements: what must be true if the
   statement is supported; how you checked it; what you found, with the numbers.
 * STA-M05: `Result.check()` takes the entry name (`numbers`, `evidence`,

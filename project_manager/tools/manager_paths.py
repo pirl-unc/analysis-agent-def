@@ -121,8 +121,20 @@ def where(project=PROJECT, contract=CONTRACT):
             "review": pathlib.Path(module.review_dir(project))}
 
 
-def contract_version(project=PROJECT):
-    """The contract version this project's lock pins, for a line of output."""
+def contract_version(project=PROJECT, contract=CONTRACT):
+    """The version of the contract this session reads, for a line of output.
+
+    No lock pins a contract: every project reads the newest release, so the version is
+    the bound release's own, and the lock is read only where it still names one.
+    """
+    released = pathlib.Path(contract) / "VERSION"
+    if released.exists():
+        try:
+            version = released.read_text().strip()
+        except OSError:
+            version = ""
+        if version:
+            return version if version.startswith("v") else f"v{version}"
     lock = config("contract.lock.yaml", project)
     try:
         doc = yaml.safe_load(lock.read_text()) or {}
