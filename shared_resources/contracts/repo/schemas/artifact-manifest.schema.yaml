@@ -1,0 +1,296 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Scientific Data Artifact Manifest
+type: object
+additionalProperties: true
+required:
+  - contract_version
+  - artifact_id
+  - artifact_type
+  - name
+  - inputs
+  - output
+  - generated_by
+  - operation
+properties:
+  contract_version:
+    type: string
+  artifact_id:
+    type: string
+    pattern: "^[A-Za-z][A-Za-z0-9._-]*$"
+  artifact_type:
+    enum:
+      - data
+      - model
+      - annotation
+      - summary
+      - other
+  name:
+    type: string
+    minLength: 1
+  created_at:
+    type: string
+  status:
+    enum:
+      - exploratory
+      - candidate
+      - final
+      - deprecated
+  inputs:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - path
+        - sha256
+      properties:
+        artifact_id:
+          type: string
+        path:
+          type: string
+        sha256:
+          type: string
+          pattern: "^[0-9a-fA-F]{64}$"
+        size_bytes:
+          type: integer
+          minimum: 0
+        modified_at:
+          type: string
+  output:
+    type: object
+    additionalProperties: true
+    required:
+      - path
+      - sha256
+      - format
+    properties:
+      path:
+        type: string
+      sha256:
+        type: string
+        pattern: "^[0-9a-fA-F]{64}$"
+      format:
+        type: string
+      size_bytes:
+        type: integer
+        minimum: 0
+      rows:
+        type: integer
+        minimum: 0
+      columns:
+        type: integer
+        minimum: 0
+  generated_by:
+    type: object
+    additionalProperties: true
+    required:
+      - script
+    properties:
+      script:
+        type: string
+      invocation:
+        type: string
+      code:
+        description: >-
+          The checksums of the code that produced this output: the script itself and
+          every file it sourced. With the inputs' and output's checksums, they let
+          tools/step_current.py decide whether the step needs to run again.
+        type: object
+        required:
+          - script_sha256
+        properties:
+          script_sha256:
+            type: string
+            pattern: "^[0-9a-fA-F]{64}$"
+          sourced:
+            type: array
+            items:
+              type: object
+              required: [path, sha256]
+              properties:
+                path: {type: string}
+                sha256:
+                  type: string
+                  pattern: "^[0-9a-fA-F]{64}$"
+      git_commit:
+        type: string
+      random_seed:
+        type:
+          - integer
+          - string
+          - "null"
+      image:
+        description: >-
+          The agent image the script ran in, from /etc/agent_image.yaml, and
+          the checksum of its software record, /etc/agent_software.yaml, when
+          the image has one; the reproducibility verifier compares the
+          software record, not the image version, with the project lock.
+        type: object
+        additionalProperties: true
+        required:
+          - name
+          - version
+        properties:
+          name:
+            type: string
+          version:
+            type: string
+          software_sha256:
+            type: string
+            pattern: "^[0-9a-f]{64}$"
+  operation:
+    type: object
+    additionalProperties: true
+    required:
+      - description
+      - method_status
+    properties:
+      description:
+        type: string
+      method_status:
+        enum:
+          - standard
+          - nonstandard
+          - descriptive
+          - not_applicable
+      rationale:
+        type: string
+      parameters:
+        type: object
+      steps:
+        description: >-
+          Every operation between the inputs and the output, in order. Each is
+          named by kind so the transformation verifier can choose an
+          independent check for it (audit_contract.md, "Declared steps and
+          independent checks").
+        type: array
+        items:
+          $ref: "#/$defs/step"
+      citations:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+          properties:
+            id:
+              type: string
+            citation:
+              type: string
+            doi:
+              type: string
+            pmid:
+              type: string
+            url:
+              type: string
+  software:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        source_commit:
+          type: string
+  characterization:
+    type: object
+    additionalProperties: true
+  assumptions:
+    type: array
+    items:
+      type: string
+  limitations:
+    type: array
+    items:
+      type: string
+
+$defs:
+  step:
+    type: object
+    additionalProperties: true
+    required:
+      - kind
+      - description
+    properties:
+      kind:
+        enum:
+          - extract
+          - filter
+          - join
+          - reshape
+          - aggregate
+          - downsample
+          - normalize
+          - log
+          - standardize
+          - scale
+          - score
+          - classify
+          - correct
+          - model
+          - embed
+          - cluster
+          - other
+      description:
+        type: string
+      axis:
+        description: >-
+          The unit the step acts on or within, for example "per gene across
+          cells" for a standardize step or "per cell" for a downsample step.
+        type: string
+      parameters:
+        description: >-
+          The values that fix the step. A key that names a structural part of an
+          object and holds a list of names must say in the key what the step did
+          with them. A bare key reads equally well as what was kept and as what
+          was dropped: A17b declared `a17_rowdata` for the columns its extract
+          step discards, an auditor read it as the columns to keep, and the
+          artifact was failed with cause `defect` for obeying its own
+          declaration (D-88). Only a list of names is constrained; a string that
+          describes the slot, or a list of numbers, is not ambiguous this way.
+        type: object
+        patternProperties:
+          "^(?!.*(kept|keeps|dropped|drops|carried|added|renamed|replaced|selected|required|written|used))(.*)(rowdata|rowData|coldata|colData|metadata|reduceddim|reducedDim|assays|rownames|colnames)":
+            not:
+              description: >-
+                Name the direction in the key instead: <slot>_kept,
+                <slot>_dropped, <slot>_added, not_carried, and so on.
+              type: array
+              minItems: 1
+              items:
+                type: string
+      consequential:
+        type: boolean
+      expected_invariant:
+        description: >-
+          What a reader could measure on the output to confirm the step. Required
+          in the contract text when kind is other.
+        type: string
+      nondeterminism:
+        description: >-
+          For a step whose result is not fixed by its inputs alone. `source` names
+          what varies (the seed, the thread count, a BLAS routine, the order of
+          the input); `controlled_by` names what the step does to hold it (a
+          declared seed, one thread, rounded input); `bound` states how far two
+          runs may differ and still be the same result, in the terms the step's
+          check uses (a k-nearest-neighbour overlap, an adjusted Rand index, a
+          proportion). A step that declares this is checked against the bound
+          rather than against equality, and the reproducibility comparison reads
+          the same bound (audit_contract.md, "Steps whose result is not fixed by
+          their inputs").
+        type: object
+        additionalProperties: false
+        required:
+          - source
+          - bound
+        properties:
+          source:
+            type: string
+          controlled_by:
+            type: string
+          bound:
+            type: string

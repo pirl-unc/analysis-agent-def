@@ -1,0 +1,6 @@
+# The image the release runs the test suite in, when the host's own python has no pytest
+# (tools/release.sh). It is named here with its checksum because the image folder is one
+# the Meta-Agent can write: the release checks the file before running anything in it.
+version: v0.1.14
+file: agent_base.sif
+sha256: a6063e15d501c994c29f61d32225fb1a8f9098ba9a68d3bdc94abafc02c13236

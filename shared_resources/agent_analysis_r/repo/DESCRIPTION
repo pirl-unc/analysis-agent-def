@@ -1,0 +1,18 @@
+Package: agentanalysis
+Title: Deterministic Shared Operations for the Agent Analysis System
+Version: 0.2.0
+Authors@R: person("Meta-Agent", role = c("aut", "cre"), email = "dantebortone@gmail.com")
+Description: Operations that analyses and audits perform without judgment,
+    written once, tested, validated against independent references, and
+    recorded in provenance by version. Wraps established Bioconductor and CRAN
+    packages for contract compliance, provenance, safer defaults and
+    standardized I/O; never reimplements what they already do adequately.
+License: MIT
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Depends: R (>= 4.4)
+Imports: yaml, digest, methods, stats
+Suggests: testthat (>= 3.0.0), Matrix, SummarizedExperiment,
+    SingleCellExperiment
+Config/testthat/edition: 3

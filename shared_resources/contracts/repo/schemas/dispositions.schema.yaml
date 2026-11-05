@@ -1,0 +1,60 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Audit Dispositions
+description: >-
+  The WARN findings a project has decided to accept rather than act on, each
+  bound to the question its check asks. The file is the project's; no audit
+  agent reads or writes it and nothing in it changes a check's status. See
+  contract/audit_contract.md, "The project's dispositions".
+type: object
+additionalProperties: false
+required:
+  - dispositions
+properties:
+  dispositions:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required:
+        - audit
+        - subject
+        - check_id
+        - question_sha256
+        - decided_by
+        - decided_at
+        - reason
+      properties:
+        audit:
+          description: The audit subtree the check belongs to.
+          enum: [rationale, reproducibility, transforms, statistics, figures]
+        subject:
+          description: The artifact or figure ID the result is about.
+          type: string
+          minLength: 1
+        check_id:
+          description: The check whose finding is accepted.
+          type: string
+          minLength: 1
+        question_sha256:
+          description: >-
+            SHA-256 of the check's `expected` string as UTF-8 without a trailing
+            newline, at the moment of deciding. A disposition whose digest is not
+            the check's current one has lapsed and is decided again.
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+        decided_by:
+          description: >-
+            The person who decided. Only the user decides what a project accepts;
+            an agent may write the entry but never add one on its own judgment.
+          type: string
+          minLength: 1
+        decided_at:
+          description: The date the decision was made.
+          type: string
+          format: date
+        reason:
+          description: >-
+            Why the project accepts the finding. This text appears verbatim in the
+            subject's `limitations`, or in a claim's `conditions`.
+          type: string
+          minLength: 1

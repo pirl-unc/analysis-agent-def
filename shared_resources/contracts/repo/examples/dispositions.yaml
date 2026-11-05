@@ -1,0 +1,12 @@
+# The WARN findings this project has decided to accept rather than act on.
+# See contract/audit_contract.md, "The project's dispositions".
+dispositions:
+  - audit: figures
+    subject: F07
+    check_id: F-F07-points-B
+    question_sha256: "3f1a0d6b9c2e47588a1d0e5b7c4fa9d23e86b015c7d4a92f0b63e8175c204da9"
+    decided_by: A. Researcher
+    decided_at: "2026-10-01"
+    reason: >-
+      Panel B is illustrative and no claim reads a value from it, so markers are
+      accepted where they agree with the table within eight pixels rather than three.

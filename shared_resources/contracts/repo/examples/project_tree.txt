@@ -1,0 +1,30 @@
+project/
+├── meta_data/
+│   └── contract.lock.yaml                     # required
+└── workspace/                                 # required
+    ├── scripts/                               # required
+    │   ├── 01_import.R
+    │   ├── 02_qc.R
+    │   └── 03_analysis.R
+    ├── artifacts/                             # optional; create on first use
+    ├── figures/                               # optional; create on first use
+    ├── claims/                                # optional; claims.yaml once a claim is made
+    ├── presentations/                         # optional; create on first use
+    ├── docs/                                  # optional; supporting analysis docs
+    ├── references/                            # optional; external references
+    ├── audit/                                 # optional; create on first audit
+    │   ├── rationale/
+    │   ├── reproducibility/
+    │   ├── transforms/
+    │   ├── statistics/
+    │   └── figures/
+    └── scientific_context/                    # optional; create on first review
+
+# Agent operating rules belong at the workspace root:
+# workspace/CLAUDE.md
+# workspace/CLAUDE_SPECS.md
+# workspace/WRITING_STYLE.md
+#
+# Project state documents may live at the workspace root or under
+# workspace/docs/. Both are compliant; a project records which it uses.
+# ANALYSIS.md  DECISIONS.md  QUESTIONS.md

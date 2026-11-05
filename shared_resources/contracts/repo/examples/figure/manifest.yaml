@@ -1,0 +1,49 @@
+contract_version: v0.1.0
+figure_id: F018
+name: Interferon score by condition
+importance: major
+scientific_question: Is interferon-response activity higher in Drydux than RT_unexpanded after depth matching?
+
+sources:
+  - artifact_id: A017
+    path: ../../artifacts/A017_tcell_depth_matched/data.rds
+    sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+generated_by:
+  script: ../../scripts/19_interferon_figure.R
+  invocation: Rscript workspace/scripts/19_interferon_figure.R
+  git_commit: "1234567"
+
+population:
+  description: T cells from Drydux and RT_unexpanded.
+
+filters:
+  - kind: filter
+    description: Keep Condition in {Drydux, RT_unexpanded}.
+    axis: per cell
+    parameters:
+      Condition: [Drydux, RT_unexpanded]
+    consequential: false
+
+transforms:
+  - kind: standardize
+    description: Z-score interferon_score across all shown cells for display.
+    axis: across cells
+    parameters:
+      sd: sample
+    consequential: false
+
+plot:
+  geometry: density
+  x: interferon_score
+  group: Condition
+
+characterization:
+  group_counts: characterization/group_counts.tsv
+
+outputs:
+  - path: figure.png
+    sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+
+limitations:
+  - One manufacturing sample per condition prevents replicated condition-level inference.

@@ -1,0 +1,188 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Scientific Figure Manifest
+type: object
+additionalProperties: true
+required:
+  - contract_version
+  - figure_id
+  - name
+  - importance
+  - sources
+  - outputs
+  - generated_by
+properties:
+  contract_version:
+    type: string
+  figure_id:
+    type: string
+    pattern: "^[A-Za-z][A-Za-z0-9._-]*$"
+  name:
+    type: string
+  importance:
+    enum:
+      - major
+      - supporting
+      - exploratory
+  scientific_question:
+    type: string
+  sources:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - artifact_id
+        - path
+        - sha256
+      properties:
+        artifact_id:
+          type: string
+        path:
+          type: string
+        sha256:
+          type: string
+          pattern: "^[0-9a-fA-F]{64}$"
+  generated_by:
+    type: object
+    additionalProperties: true
+    required:
+      - script
+    properties:
+      script:
+        type: string
+      invocation:
+        type: string
+      code:
+        description: >-
+          The checksums of the code that produced this output: the script itself and
+          every file it sourced. With the inputs' and output's checksums, they let
+          tools/step_current.py decide whether the step needs to run again.
+        type: object
+        required:
+          - script_sha256
+        properties:
+          script_sha256:
+            type: string
+            pattern: "^[0-9a-fA-F]{64}$"
+          sourced:
+            type: array
+            items:
+              type: object
+              required: [path, sha256]
+              properties:
+                path: {type: string}
+                sha256:
+                  type: string
+                  pattern: "^[0-9a-fA-F]{64}$"
+      git_commit:
+        type: string
+      random_seed:
+        type:
+          - integer
+          - string
+          - "null"
+  population:
+    type: object
+    additionalProperties: true
+  filters:
+    type: array
+    items:
+      $ref: "#/$defs/step"
+  transforms:
+    type: array
+    items:
+      $ref: "#/$defs/step"
+  manuscript_label:
+    description: The figure number or label the rendered title carries when it differs from figure_id.
+    type: string
+  plot:
+    type: object
+    additionalProperties: true
+  characterization:
+    type: object
+    additionalProperties: true
+  outputs:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - path
+        - sha256
+      properties:
+        path:
+          type: string
+        sha256:
+          type: string
+          pattern: "^[0-9a-fA-F]{64}$"
+  limitations:
+    type: array
+    items:
+      type: string
+
+$defs:
+  # Same shape as the artifact manifest's operation.steps item. A figure with no
+  # local operation declares an empty list; every entry is an operation with a
+  # kind. tests/test_examples.py keeps the two kind lists identical.
+  step:
+    type: object
+    additionalProperties: true
+    required:
+      - kind
+      - description
+    properties:
+      kind:
+        enum:
+          - extract
+          - filter
+          - join
+          - reshape
+          - aggregate
+          - downsample
+          - normalize
+          - log
+          - standardize
+          - scale
+          - score
+          - classify
+          - correct
+          - model
+          - embed
+          - cluster
+          - other
+      description:
+        type: string
+      axis:
+        type: string
+      parameters:
+        type: object
+      consequential:
+        type: boolean
+      expected_invariant:
+        type: string
+      nondeterminism:
+        description: >-
+          For a step whose result is not fixed by its inputs alone. `source` names
+          what varies (the seed, the thread count, a BLAS routine, the order of
+          the input); `controlled_by` names what the step does to hold it (a
+          declared seed, one thread, rounded input); `bound` states how far two
+          runs may differ and still be the same result, in the terms the step's
+          check uses (a k-nearest-neighbour overlap, an adjusted Rand index, a
+          proportion). A step that declares this is checked against the bound
+          rather than against equality, and the reproducibility comparison reads
+          the same bound (audit_contract.md, "Steps whose result is not fixed by
+          their inputs").
+        type: object
+        additionalProperties: false
+        required:
+          - source
+          - bound
+        properties:
+          source:
+            type: string
+          controlled_by:
+            type: string
+          bound:
+            type: string

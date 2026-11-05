@@ -1,0 +1,266 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Scientific Audit Result
+type: object
+additionalProperties: true
+required:
+  - audit_id
+  - audit_type
+  - evaluator
+  - contract
+  - subjects
+  - status
+  - checks
+properties:
+  audit_id:
+    type: string
+  audit_type:
+    enum:
+      - rationale
+      - reproducibility
+      - transformation
+      - statistics
+      - figure
+      - other
+  evaluated_at:
+    type: string
+  evaluator:
+    type: object
+    additionalProperties: true
+    required:
+      - name
+      - commit
+    properties:
+      name:
+        type: string
+      version:
+        type: string
+      commit:
+        type: string
+  contract:
+    type: object
+    additionalProperties: false
+    required:
+      - version
+      - commit
+    properties:
+      version:
+        type: string
+      commit:
+        type: string
+  subjects:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        path:
+          type: string
+        sha256:
+          type: string
+        identity_sha256:
+          description: >-
+            The subject's whole content identity (contract 0.1.37 to 0.1.41).
+            Superseded by identity; kept so results written then stay readable.
+          type: string
+        evidence:
+          description: >-
+            A statistics result's evidence artifacts and figures, each with
+            every output checksum its manifest gave at audit time (sha256s,
+            contract 0.1.43) or, in a result written before, the first one
+            (sha256). The audit view marks the result STALE when a recorded
+            checksum is no longer among the manifest's outputs.
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            required:
+              - id
+            properties:
+              id:
+                type: string
+              sha256:
+                type: string
+              sha256s:
+                type: array
+                minItems: 1
+                items:
+                  type: string
+        identity:
+          description: >-
+            The identity components this audit read, each the hash
+            tools/subject_identity.py --components gives (audit_contract.md,
+            "The audit view"). The audit view marks the result STALE when
+            one of the components listed here differs from the subject's now. A
+            component the audit does not read is left out, so an edit to it
+            leaves this result current; each audit type must list at least the
+            components its role reads.
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          properties:
+            content:
+              type: string
+            execution:
+              type: string
+            declarations:
+              type: string
+            reasons:
+              type: string
+            narrative:
+              type: string
+            claims:
+              description: >-
+                The claims that concern this subject: every claim in claims.yaml
+                whose evidence names it or whose text names it, hashed together.
+                It is the one component outside the subject's own directory, and
+                the rationale verifier records it because its claims questions are
+                answered against that file (subject_identity.py).
+              type: string
+  status:
+    enum:
+      - PASS
+      - WARN
+      - FAIL
+      - NOT_RUN
+      - NOT_APPLICABLE
+  checks:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - check_id
+        - status
+        - description
+      properties:
+        check_id:
+          type: string
+        status:
+          enum:
+            - PASS
+            - WARN
+            - FAIL
+            - NOT_RUN
+            - NOT_APPLICABLE
+        description:
+          type: string
+        method:
+          description: >-
+            How the check reached its observation. same_implementation means the
+            generating code, or the same library call with the same arguments,
+            was rerun; it shows determinism, not fidelity. source_implication means a
+            property the source data must have if the output is right was derived from
+            the declared steps, and then tested against the source itself; the property
+            is directional, and `expected` states it before `observed` reports the test
+            (audit_contract.md, "The source implication"). validated_implementation
+            means the step was performed by a shared implementation whose exact
+            version and source checksum a PASS validation record covers
+            (shared_software.md); the check names the record in
+            validation_record and confirms the artifact's software entry matches it.
+          enum:
+            - invariant
+            - independent_recompute
+            - direct_calculation
+            - inspection
+            - same_implementation
+            - validated_implementation
+            - source_implication
+        validation_record:
+          description: >-
+            For method validated_implementation: the record's path inside the
+            software repository's validation/ directory, at the pinned version.
+          type: string
+        cause:
+          description: >-
+            Why the check is not PASS: a defect in the subject, a declaration the
+            manifest or README lacks, agreement only within a stated wider
+            tolerance, or a claim the evidence cannot show.
+          enum:
+            - defect
+            - declaration
+            - precision
+            - unmeasurable
+        closed:
+          description: >-
+            True when the auditor's own rules declare this finding terminal: the
+            check is not PASS, nothing the analysis can do would change that, and
+            the analysis is not asked to answer it (audit_contract.md, "What each
+            status means"). The status, cause and observation stand; only a tool
+            that counts the findings still open skips it.
+          type: boolean
+        expected:
+          type: string
+        observed:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: string
+        reproduction_steps:
+          type: array
+          items:
+            type: string
+  limitations:
+    type: array
+    items:
+      type: string
+
+# The minimum identity components each audit type must record, when it records
+# any: the parts of the subject that audit's role reads (audit_contract.md,
+# "Audit roles"). A result may list more, but never fewer, or an edit to
+# something it judged would leave it showing PASS. A result with no `identity` is
+# untouched by these: it is compared by `identity_sha256` or `created_at`.
+allOf:
+  - if:
+      properties:
+        audit_type:
+          const: rationale
+      required: [audit_type]
+    then:
+      properties:
+        subjects:
+          items:
+            properties:
+              identity:
+                required: [declarations, reasons, narrative, claims]
+  - if:
+      properties:
+        audit_type:
+          const: reproducibility
+      required: [audit_type]
+    then:
+      properties:
+        subjects:
+          items:
+            properties:
+              identity:
+                required: [content, execution, declarations]
+  - if:
+      properties:
+        audit_type:
+          const: transformation
+      required: [audit_type]
+    then:
+      properties:
+        subjects:
+          items:
+            properties:
+              identity:
+                required: [content, execution, declarations, narrative]
+  - if:
+      properties:
+        audit_type:
+          const: figure
+      required: [audit_type]
+    then:
+      properties:
+        subjects:
+          items:
+            properties:
+              identity:
+                required: [content, declarations, narrative]

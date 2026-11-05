@@ -1,0 +1,25 @@
+record_id: V001
+implementation:
+  repository: agent_analysis_r
+  path: R/normalize_counts.R
+  sha256: 4a2d9f7e1c3b5a6d8e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d
+  version: v0.1.0
+  commit: 0123abcd
+  functions: [normalize_counts]
+validated_by:
+  agent: transformation_fidelity
+  revision: 7cef7e9
+  date: "2026-09-18"
+method: reference_package
+reference:
+  package: scuttle
+  version: 1.14.0
+  function: logNormCounts
+  data: examples/validation/V001_input.rds (500 cells, 2,000 genes, synthetic)
+result: PASS
+summary: >-
+  normalize_counts() on the synthetic matrix equals scuttle::logNormCounts() with
+  the same size factors to within 1e-12 for every one of the 1,000,000 entries;
+  size factors equal to within 1e-12 for all 500 cells.
+evidence:
+  - validation/V001_compare.R

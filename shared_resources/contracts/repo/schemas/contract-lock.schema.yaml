@@ -1,0 +1,167 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Scientific Agent Contract Lock
+type: object
+additionalProperties: false
+required:
+  - contract
+properties:
+  contract:
+    type: object
+    additionalProperties: false
+    required:
+      - version
+      - commit
+    properties:
+      version:
+        type: string
+        minLength: 1
+      commit:
+        type: string
+        pattern: "^[0-9a-fA-F]{7,40}$"
+      path:
+        type: string
+      repository:
+        type: string
+  skills:
+    description: >-
+      The skills installed for this project's analysis agent. `selected` names
+      them; each is a `<category>/<name>/SKILL.md` directory in the shared
+      collection, which every agent binds as one live checkout at `/skills`, and
+      is installed flat under `workspace/.claude/skills/<name>`. The collection
+      is not versioned or pinned: a skill tells the agent how to work, and the
+      scripts it writes are what reproduce the analysis.
+    type: object
+    additionalProperties: false
+    required:
+      - selected
+    properties:
+      selected:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          pattern: "^[a-z0-9][a-z0-9-]*$"
+  software:
+    description: >-
+      The deterministic shared software the analysis calls (shared_software.md),
+      pinned because a change in it changes what the scripts produce. Keys are
+      repository names under agent_resources/ (agent_analysis_r, agent_analysis_py,
+      agent_analysis_sh); each names the release and exact commit, and the host
+      path of the release's worktree, which the run command binds at
+      /software/<name>.
+    type: object
+    propertyNames:
+      pattern: "^agent_analysis_(r|py|sh)$"
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - commit
+      properties:
+        version:
+          type: string
+          minLength: 1
+        commit:
+          type: string
+          pattern: "^[0-9a-fA-F]{7,40}$"
+        path:
+          type: string
+        repository:
+          type: string
+  workflows:
+    description: >-
+      The pinned workflow release a project's run executes (RAFT and the LENS
+      copy it carries), pinned because a change in it changes what the run
+      produces. The release is cut by the user from the fork-point table of
+      module repositories and tags, so the lock names the release version, the
+      commit of that table, and the host path of the release, which a run binds
+      read-only at its own path because the release records that path inside
+      itself.
+    type: object
+    additionalProperties: false
+    required:
+      - version
+    properties:
+      version:
+        type: string
+        minLength: 1
+      table_commit:
+        type: string
+        pattern: "^[0-9a-fA-F]{7,40}$"
+      path:
+        type: string
+      repository:
+        description: >-
+          The host path of the workflow repository the release was built from.
+        type: string
+      table_repository:
+        description: >-
+          The host path of the repository that holds the fork-point table, where
+          `table_commit` can be resolved. The table need not live in the workflow
+          repository: it is kept by the agent that cuts the releases, so a reader
+          holding the lock alone cannot resolve the commit unless this says where it
+          is.
+        type: string
+  tools:
+    description: >-
+      The established tools in the shared tool store (agent_resources/tools)
+      that this project's canonical scripts run directly, pinned because a
+      change in one changes what the scripts produce. Keys are the tool's own
+      lower-case name; each names the version the scripts call and, optionally,
+      the host path of that version directory and of the tool's repository. A
+      version directory is immutable and holds a BUILD.yaml recording the
+      source, the checksum of every file an analysis executes, and the project
+      and step that asked for it, so the lock names the directory rather than
+      repeating the checksums. The store is bound read-only at its own host
+      path (bindings.md), so one path resolves in all four runs of a canonical
+      script.
+    type: object
+    propertyNames:
+      pattern: "^[a-z0-9][a-z0-9_-]*$"
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+      properties:
+        version:
+          type: string
+          minLength: 1
+        path:
+          type: string
+        repository:
+          type: string
+  image:
+    description: >-
+      The agent image the analysis runs in. `name` and `version` match the
+      image's own /etc/agent_image.yaml; the startup guard checks them.
+      `software_sha256` is the checksum of the image's software record
+      (/etc/agent_software.yaml, kept beside the .sif as <image>.software.yaml),
+      the layer that determines an R-derived result; the reproducibility
+      verifier compares it, not the image checksum, with each artifact's
+      generated_by.image.
+    type: object
+    additionalProperties: false
+    required:
+      - name
+      - version
+      - sha256
+    properties:
+      name:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9_]*$"
+      version:
+        type: string
+        minLength: 1
+      file:
+        type: string
+      sha256:
+        type: string
+        pattern: "^[0-9a-f]{64}$"
+      path:
+        type: string
+      software_sha256:
+        type: string
+        pattern: "^[0-9a-f]{64}$"

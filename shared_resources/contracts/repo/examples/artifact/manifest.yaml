@@ -1,0 +1,62 @@
+contract_version: v0.1.0
+artifact_id: A017
+artifact_type: data
+name: T-cell depth-matched expression
+created_at: "2026-09-15T12:00:00-04:00"
+status: candidate
+
+inputs:
+  - artifact_id: A016
+    path: ../A016_t_cells/data.rds
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+output:
+  path: data.rds
+  sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  format: rds
+  rows: 30000
+  columns: 6200
+
+generated_by:
+  script: ../../scripts/17b_state_depth_control.R
+  invocation: Rscript workspace/scripts/17b_state_depth_control.R
+  git_commit: "1234567"
+  random_seed: 17017
+  image:
+    name: agent_r
+    version: v0.1.0
+
+operation:
+  description: Randomly thin each retained T cell to 3000 total counts.
+  method_status: descriptive
+  rationale: Standardize observed library depth before signature comparisons.
+  parameters:
+    target_counts: 3000
+  steps:
+    - kind: filter
+      description: Keep T cells with at least 3000 total counts.
+      axis: per cell
+      parameters:
+        min_counts: 3000
+      consequential: true
+    - kind: downsample
+      description: Thin each kept cell's counts binomially to exactly 3000.
+      axis: per cell
+      parameters:
+        target_counts: 3000
+        seed: 17017
+  citations: []
+
+software:
+  - name: R
+    version: "4.4.1"
+
+characterization:
+  summary: characterization/summary.tsv
+
+assumptions:
+  - Retained cells with at least 3000 counts are eligible for thinning.
+
+limitations:
+  - Thinning discards counts.
+  - Depth matching does not create biological replication.

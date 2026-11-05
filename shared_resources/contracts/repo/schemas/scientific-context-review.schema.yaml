@@ -1,0 +1,161 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Scientific Context Review
+description: >-
+  The report of the Scientific Context Review. It is not an audit result: it
+  relates each claim of the project to the literature and carries no PASS/FAIL
+  status, because there is no verifiable truth to check against.
+type: object
+additionalProperties: true
+required:
+  - review_id
+  - reviewed_at
+  - evaluator
+  - contract
+  - claims_file
+  - assessments
+  - summary
+properties:
+  review_id:
+    type: string
+  reviewed_at:
+    type: string
+  evaluator:
+    type: object
+    additionalProperties: true
+    required:
+      - name
+      - commit
+    properties:
+      name:
+        type: string
+      version:
+        type: string
+      commit:
+        type: string
+  contract:
+    type: object
+    additionalProperties: false
+    required:
+      - version
+      - commit
+    properties:
+      version:
+        type: string
+      commit:
+        type: string
+  claims_file:
+    description: The claims file reviewed, as recorded at review time.
+    type: object
+    additionalProperties: true
+    required:
+      - path
+      - sha256
+    properties:
+      path:
+        type: string
+      sha256:
+        type: string
+  artifacts:
+    description: >-
+      Artifacts consulted, with the output checksum each manifest gave at review
+      time, so a change to an artifact under an assessed claim can be seen
+      (contract 0.1.43; absent from earlier reviews).
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - id
+        - path
+      properties:
+        id:
+          type: string
+        path:
+          type: string
+        sha256:
+          type: string
+  figures:
+    description: Figures consulted, as recorded at review time.
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - id
+        - path
+      properties:
+        id:
+          type: string
+        path:
+          type: string
+        sha256:
+          type: string
+  assessments:
+    description: One entry per stated claim in claims.yaml, keyed by claim_id.
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - claim_id
+        - claim
+        - relation
+        - support
+        - statement
+      properties:
+        claim_id:
+          type: string
+          pattern: "^C[0-9]{3,}$"
+        claim:
+          description: The claim's statement as claims.yaml gives it at review time.
+          type: string
+        relation:
+          description: How the finding sits against prior work.
+          enum:
+            - consistent
+            - extends
+            - inconsistent
+            - novel
+            - unclear
+        support:
+          description: Whether the data shown support the claim or the claim is speculation.
+          enum:
+            - data_supported
+            - speculative
+        statement:
+          description: The reviewer's reasoning, in prose.
+          type: string
+        alternatives:
+          description: Other explanations of the result that the analysis has not excluded.
+          type: array
+          items:
+            type: string
+        references:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            required:
+              - citation
+              - relation
+            properties:
+              citation:
+                type: string
+              identifier:
+                description: DOI, PMID, or URL.
+                type: string
+              relation:
+                enum:
+                  - supports
+                  - contradicts
+                  - background
+              evidence:
+                description: Path under evidence/ to the passage or search record.
+                type: string
+  summary:
+    type: string
+  limitations:
+    type: array
+    items:
+      type: string

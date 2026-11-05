@@ -1,0 +1,145 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Scientific Claims
+description: >-
+  The claims an analysis makes, each with a stable ID, a precise statement, and
+  the artifacts and figures it cites as evidence. See contract/claims_contract.md.
+type: object
+additionalProperties: true
+required:
+  - contract_version
+  - project
+  - updated_at
+  - claims
+properties:
+  contract_version:
+    type: string
+  project:
+    type: string
+  updated_at:
+    type: string
+  claims:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+      required:
+        - claim_id
+        - status
+        - importance
+        - kind
+        - statement
+      properties:
+        claim_id:
+          type: string
+          pattern: "^C[0-9]{3,}$"
+        status:
+          enum: [stated, withdrawn, superseded]
+        superseded_by:
+          type: string
+          pattern: "^C[0-9]{3,}$"
+        importance:
+          enum: [main, supporting, exploratory]
+        kind:
+          enum: [descriptive, inferential, interpretive]
+        short_name:
+          # The few words this claim is called by, everywhere it is named: a
+          # reply, a legend, a slide, a chart's panel, an audit result. The id
+          # locates it and these words say what it is, and one stored name is
+          # what keeps every one of those places saying the same thing.
+          type: string
+          minLength: 3
+          maxLength: 60
+        statement:
+          type: string
+          minLength: 20
+        interpretation:
+          type: string
+        conditions:
+          type: array
+          items:
+            type: string
+        evidence:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            required: [id, role]
+            properties:
+              id:
+                type: string
+                pattern: "^[AF][0-9]+[a-z]?$"
+              role:
+                enum: [statistic, data, display]
+              locator:
+                type: string
+        depends_on:
+          type: array
+          items:
+            type: string
+            pattern: "^C[0-9]{3,}$"
+        statistic:
+          type: object
+          additionalProperties: true
+          required: [unit, method, effect, uncertainty]
+          properties:
+            unit:
+              type: string
+            n:
+              type: [object, integer, string]
+            method:
+              type: string
+            effect:
+              type: string
+            uncertainty:
+              type: string
+            multiplicity:
+              type: string
+            robustness:
+              description: >-
+                For a main inferential claim: the alternative defensible
+                specifications tried (a different filter threshold, normalization,
+                model or test) and the effect under each, so a reader sees whether
+                the direction depends on the choice made. Required for main
+                inferential claims (claims_contract.md).
+              type: array
+              minItems: 1
+              items:
+                type: object
+                additionalProperties: true
+                required: [alternative, effect, holds]
+                properties:
+                  alternative:
+                    type: string
+                  effect:
+                    type: string
+                  holds:
+                    type: boolean
+        stated_in:
+          type: array
+          items:
+            type: string
+      allOf:
+        - if:
+            properties:
+              kind:
+                const: inferential
+          then:
+            required: [statistic, evidence]
+        - if:
+            properties:
+              kind:
+                const: descriptive
+          then:
+            required: [evidence]
+        - if:
+            properties:
+              kind:
+                const: interpretive
+          then:
+            required: [depends_on]
+        - if:
+            properties:
+              status:
+                const: superseded
+          then:
+            required: [superseded_by]

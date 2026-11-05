@@ -1,0 +1,58 @@
+audit_id: AUDIT-T-0017
+audit_type: transformation
+evaluated_at: "2026-09-15T12:30:00-04:00"
+
+evaluator:
+  name: transformation-verifier
+  version: "0.3.0"
+  commit: deadbee
+
+contract:
+  version: v0.1.0
+  commit: 0123456789abcdef0123456789abcdef01234567
+
+subjects:
+  - id: A017
+    path: workspace/artifacts/A017_tcell_depth_matched
+    sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    # The parts of the subject this audit read (tools/subject_identity.py --components).
+    # The manifest declared its steps, so the README was not read and `narrative`
+    # is not recorded: an edit to it leaves this result current.
+    identity:
+      content: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+      execution: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      declarations: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      narrative: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+
+status: PASS
+
+checks:
+  - check_id: T017-001
+    status: PASS
+    method: invariant
+    description: Per-cell thinned count totals for the declared downsample step.
+    expected: Every checked eligible cell totals 3000 counts.
+    observed: 50 of 50 reproducibly selected cells total 3000 counts.
+    evidence:
+      - verification/check_T017_001.tsv
+    reproduction_steps:
+      - Load upstream A016 and output A017.
+      - Select 50 cell IDs with seed 9017.
+      - Sum counts in A017 for each selected cell.
+      - Confirm each sum equals 3000.
+
+  - check_id: T017-002
+    status: PASS
+    method: invariant
+    description: No thinned count exceeds its input count (downsample step).
+    expected: Every entry of A017 is at most the matching entry of A016.
+    observed: 0 of 186,000,000 entries exceed the input.
+    evidence:
+      - verification/check_T017_002.tsv
+    reproduction_steps:
+      - Load upstream A016 and output A017.
+      - Align cells and genes by identity.
+      - Count entries where A017 exceeds A016.
+
+limitations:
+  - These checks verify the declared invariants of the downsample step, not exact equality to the production random thinning implementation.

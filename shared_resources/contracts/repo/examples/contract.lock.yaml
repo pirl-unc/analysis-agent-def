@@ -1,0 +1,26 @@
+contract:
+  version: v0.1.6
+  commit: 0123456789abcdef0123456789abcdef01234567
+  path: /users/example/agent_resources/contracts/versions/v0.1.6
+  repository: /users/example/agent_resources/contracts/repo
+skills:
+  selected:
+    - write-commit-message
+    - scientific-slide-refinement
+tools:
+  picard:
+    version: v2.27.5
+    path: /users/example/agent_resources/tools/picard/versions/v2.27.5
+    repository: /users/example/agent_resources/tools/picard/repo
+image:
+  name: agent_r
+  version: v0.1.0
+  file: agent_r.sif
+  sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  path: /users/example/agent_resources/images/versions/v0.1.0/agent_r.sif
+  software_sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+workflows:
+  version: v0.1.5
+  table_commit: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
+  path: /users/example/agent_resources/workflows/versions/v0.1.5
+  repository: /users/example/agent_resources/workflows/repo

@@ -1,0 +1,5 @@
+# A release's installed library lives in its worktree and leaves with it.
+library/
+COMMIT
+.Rhistory
+*.Rcheck/

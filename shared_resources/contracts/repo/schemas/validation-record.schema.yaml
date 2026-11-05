@@ -1,0 +1,97 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Shared Software Validation Record
+description: >-
+  One record that a shared implementation (a source file of agent_analysis_r,
+  agent_analysis_py or agent_analysis_sh) was checked against something
+  independent of it, tied to the exact implementation checked: the file's
+  checksum, the release and the commit. tools/validation_status.py compares the
+  checksum with the file as it is now; a record covers the implementation only
+  while they match. Records live in the software repository's validation/
+  directory, one file per record, and are never edited: a later check is a new
+  record that names the one it supersedes.
+type: object
+additionalProperties: false
+required:
+  - record_id
+  - implementation
+  - validated_by
+  - method
+  - result
+  - summary
+properties:
+  record_id:
+    type: string
+    pattern: "^V[0-9]{3,}$"
+  implementation:
+    type: object
+    additionalProperties: false
+    required:
+      - repository
+      - path
+      - sha256
+      - version
+      - commit
+    properties:
+      repository:
+        enum: [agent_analysis_r, agent_analysis_py, agent_analysis_sh]
+      path:
+        description: The source file checked, relative to the repository root (R/normalize.R, src/agent_analysis/manifest.py, bin/run_chain).
+        type: string
+      sha256:
+        description: The checksum of that file as checked.
+        type: string
+        pattern: "^[0-9a-f]{64}$"
+      version:
+        type: string
+      commit:
+        type: string
+        pattern: "^[0-9a-fA-F]{7,40}$"
+      functions:
+        description: The exported functions or entry points the record covers, when not the whole file.
+        type: array
+        items:
+          type: string
+  validated_by:
+    type: object
+    additionalProperties: false
+    required:
+      - agent
+      - date
+    properties:
+      agent:
+        description: >-
+          Who did the check. Not the session that wrote the implementation: an
+          auditor, the Meta-Agent in a later session, or a person.
+        type: string
+      revision:
+        description: The validator's own code revision, when it is an agent with one.
+        type: string
+      date:
+        type: string
+        pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+  method:
+    description: >-
+      What the implementation was compared with. reference_package: an
+      established R or Python package's result on the same input.
+      independent_recompute: a separate implementation written for the check.
+      known_answer: synthetic data whose right answer is known by construction.
+      prior_outputs: outputs a project produced and audited before the
+      implementation existed. Rerunning the implementation itself is not a method.
+    enum: [reference_package, independent_recompute, known_answer, prior_outputs]
+  reference:
+    description: The package and version, the data, or the prior outputs used.
+    type: object
+    additionalProperties: true
+  result:
+    enum: [PASS, FAIL]
+  summary:
+    description: What was compared and what was found, with the numbers.
+    type: string
+  evidence:
+    description: Files that hold the comparison (a script, a table), relative to the repository root.
+    type: array
+    items:
+      type: string
+  supersedes:
+    type: string
+    pattern: "^V[0-9]{3,}$"

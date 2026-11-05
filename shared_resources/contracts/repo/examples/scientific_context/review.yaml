@@ -1,0 +1,50 @@
+review_id: REVIEW-0003
+reviewed_at: "2026-09-17T10:00:00-04:00"
+
+evaluator:
+  name: scientific-context-review
+  version: "0.1.0"
+  commit: cafe123
+
+contract:
+  version: v0.1.11
+  commit: 0123456789abcdef0123456789abcdef01234567
+
+claims_file:
+  path: workspace/claims/claims.yaml
+  sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+figures:
+  - id: F012
+    path: workspace/figures/F012_cd8_exhaustion_by_arm
+    sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+
+assessments:
+  - claim_id: C004
+    claim: CAR T cells in the in vivo arm show a higher exhaustion score than the ex vivo arm at day 14 (median 0.31 vs 0.19, n = 6 mice per arm).
+    relation: extends
+    support: data_supported
+    statement: >-
+      Prior work reports exhaustion in ex vivo expanded CAR T cells after
+      repeated antigen exposure. A direct comparison with in vivo generated
+      cells at a matched time point has not been reported. The figure's
+      comparison is new; the direction agrees with the known effect of
+      prolonged antigen exposure.
+    alternatives:
+      - The in vivo arm was sampled from a tissue with higher antigen load, so the difference may reflect site rather than manufacturing route.
+    references:
+      - citation: Example A et al. (2024) J Immunother Cancer 12:e001234
+        identifier: "10.1136/jitc-2024-001234"
+        relation: background
+        evidence: evidence/F012/example_a_2024.md
+      - citation: Example B et al. (2023) Nat Med 29:1234-1242
+        identifier: "10.1038/s41591-023-01234-5"
+        relation: supports
+        evidence: evidence/F012/example_b_2023.md
+
+summary: >-
+  One claim reviewed. Its comparison extends prior work and the data shown
+  support the claim; one alternative explanation remains open.
+
+limitations:
+  - Literature search limited to PubMed and bioRxiv through 2026-09-01.

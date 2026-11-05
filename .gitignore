@@ -17,10 +17,15 @@ scratch/
 # generic README.md beside it tracked.
 DSB_README.md
 COMMIT_MSG.txt
-# The versioned resources inside this repository: the Analysis Contract and the three
-# deterministic libraries, each its own repository with its own tags and versions (MQ84).
-shared_resources/contracts/
-shared_resources/agent_analysis_r/
+# The Analysis Contract and the R library are folders of this repository since the fold
+# of the nested repositories (MQ96, which supersedes MQ84). What is tracked in each is its
+# source folder; what is not is its released copies and the state beside them. The two
+# libraries that retired with that decision, agent_analysis_py and agent_analysis_sh, are
+# in .trash/ and keep their entries here until their folders go.
+shared_resources/contracts/*
+!shared_resources/contracts/repo/
+shared_resources/agent_analysis_r/*
+!shared_resources/agent_analysis_r/repo/
 shared_resources/agent_analysis_py/
 shared_resources/agent_analysis_sh/
 shared_resources/workflows/

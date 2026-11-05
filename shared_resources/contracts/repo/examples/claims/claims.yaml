@@ -1,0 +1,57 @@
+contract_version: 0.1.22
+project: example_project
+updated_at: "2026-09-17T12:00:00-04:00"
+claims:
+  - claim_id: C001
+    status: stated
+    importance: main
+    kind: inferential
+    statement: >-
+      Depth-matched T cells from the Drydux arm express CCL5 at a higher mean
+      log-count than the RT-expanded arm (difference 0.41, 95% CI 0.28 to 0.54;
+      n = 6 mice per arm), with the same sign in 5 of 5 T-cell states tested.
+    interpretation: >-
+      In vivo generation leaves a more cytotoxic transcriptional state at day 14.
+    conditions:
+      - Depth matching removed the sequencing-depth difference between arms.
+    evidence:
+      - id: A20
+        role: statistic
+        locator: contrast Drydux_vs_RT_expanded, gene CCL5
+      - id: F20
+        role: display
+    statistic:
+      unit: mouse
+      n: {Drydux: 6, RT_expanded: 6}
+      method: mixed model on pseudobulk log-counts, arm as fixed effect
+      effect: difference in mean log-count 0.41
+      uncertainty: 95% CI 0.28 to 0.54
+      multiplicity: Benjamini-Hochberg over 8932 genes, q = 0.003
+    stated_in:
+      - figures/F20_de/README.md, Scientific question
+      - docs/ANALYSIS.md, Findings
+  - claim_id: C002
+    status: stated
+    importance: supporting
+    kind: descriptive
+    statement: >-
+      After QC, 9,050 cells remain of 11,204 loaded (80.8%), with a median of
+      2,340 genes per cell across the four samples.
+    evidence:
+      - id: A06
+        role: data
+        locator: characterization/summary.tsv
+      - id: F06
+        role: display
+    stated_in:
+      - figures/F06_qc_distributions/README.md, Population shown
+  - claim_id: C003
+    status: stated
+    importance: exploratory
+    kind: interpretive
+    statement: >-
+      The CCL5 difference (C001) is consistent with a cytotoxic bias of in vivo
+      generated cells rather than with a difference in T-cell state composition.
+    depends_on: [C001]
+    stated_in:
+      - docs/ANALYSIS.md, Interpretation
