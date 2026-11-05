@@ -253,7 +253,7 @@ On the subject `PROJECT`:
 | entry | the question |
 |---|---|
 | `runnable` | the documented run instructions ran as written in the clone, in the pinned image, with nothing remembered from a session; each insufficiency is named |
-| `clean` | the working tree the clone was taken from was committed; uncommitted analysis work is a `WARN` |
+| `clean` | every tracked file of the project matches HEAD; uncommitted analysis work is a `WARN`. It covers scripts, documents and claims and says nothing about a manifest, a README or an output, which the comparison with the clone's rerun answers |
 | `clone-commit` | the clone's checked-out commit is the one this result records as the rerun's; a clone at any other commit is a `FAIL` on the audit's own setup, and every `reproduced` check of that pass is `NOT_RUN` |
 | `environment` | the image's software record matches the lock's |
 

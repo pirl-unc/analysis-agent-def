@@ -124,10 +124,10 @@ The clone:
   from the script on disk is a lineage finding, and a working tree with
   uncommitted analysis work earns a WARN on `PROJECT`, because nobody else could
   obtain that state;
-- holds what the repository holds: `contract.lock.yaml`, `workspace/scripts/`,
-  every manifest, README and characterization table, `workspace/docs/`, and the
-  `workspace/data` symlink; it holds no data object, because the rerun regenerates
-  them;
+- holds what the repository tracks, which is what a rerun cannot reproduce: the lock,
+  the analysis agent's scripts, documents and claims. Every manifest, README,
+  characterization table and data object is an output of the clone's own rerun,
+  gitignored, and none of them comes from production;
 - lives outside the project, at a scratch path, one clone per project, kept
   between sessions and bound read-write at `/rerun`: the run command resets its
   tracked files to production's HEAD and removes untracked files, keeping the
