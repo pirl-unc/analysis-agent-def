@@ -22,10 +22,12 @@ COMMIT_MSG.txt
 # source folder; what is not is its released copies and the state beside them. The two
 # libraries that retired with that decision, agent_analysis_py and agent_analysis_sh, are
 # in .trash/ and keep their entries here until their folders go.
-shared_resources/contracts/*
-!shared_resources/contracts/repo/
-shared_resources/agent_analysis_r/*
-!shared_resources/agent_analysis_r/repo/
+# Each is the folder itself since the repo/ level was removed: the source is tracked
+# beside this list, and the released copies and the state the host writes are not.
+shared_resources/contracts/versions/
+shared_resources/contracts/.copied_from
+shared_resources/contracts/.pytest_cache/
+shared_resources/agent_analysis_r/.copied_from
 shared_resources/agent_analysis_py/
 shared_resources/agent_analysis_sh/
 shared_resources/workflows/
