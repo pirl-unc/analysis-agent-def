@@ -12,6 +12,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _paths import LIB, PRES, full_deck_slides  # noqa: E402
+from project import slide_text_dir  # noqa: E402
 sys.path.insert(0, str(LIB / "lib"))
 from audience import shows_checks, check_mentions, chain_traces, figure_count, MAX_FIGURE_SLIDES  # noqa: E402
 
@@ -32,7 +33,7 @@ def test_unknown_audience_stops():
 
 def test_mentions_of_the_checks_are_found():
     for t in ["Independent verification: 3 checks in the statistics audit of C001 did not use the analysis's own code",
-              "Independent checks, page 1 →",
+              "12 independent checks →",
               "Independent checks of this result (page 1 of 2)",
               "Independently verified observation by checking:",
               "What is an independent check?"]:
@@ -48,7 +49,12 @@ def test_other_uses_of_independent_are_not_mentions():
 
 
 def _guide(audience):
-    doc = json.loads(full_deck_slides().read_text())
+    # A project may keep one slide file per deck, or one with an `audiences` override: this audience's
+    # own deck's file is read first, so the override is reached only where it is what the project uses.
+    decks = json.loads((PRES / "decks.json").read_text())["decks"]
+    own = next((d for d in decks if d.get("audience") == audience), None)
+    path = slide_text_dir(PRES, decks, own) / "slides.json" if own else full_deck_slides()
+    doc = json.loads(path.read_text())
     # An audience's guide is the top-level `audiences` override's `guide`, merged over the shared one.
     g = dict(doc["guide"], **(((doc.get("audiences") or {}).get(audience) or {}).get("guide") or {}))
     blocks = ((g.get("audiences") or {}).get(audience) or {}).get("blocks") or g["blocks"]
@@ -129,7 +135,8 @@ def test_built_collaborators_deck_carries_no_chain():
                   for s in Presentation(pptx[0]).slides]
         assert chain_traces(slides, audit_slide="Audits") == []
         assert figure_count([n for n, _ in slides]) <= MAX_FIGURE_SLIDES
-        assert [n for n, _ in slides].count("Audits") == 1
+        wanted = 1 if (yaml.safe_load(deck_yaml.read_text()) or {}).get("audit_statement_slide", True) else 0
+        assert [n for n, _ in slides].count("Audits") == wanted
 
 
 def test_a_pack_may_name_its_own_claims_and_their_status_and_nothing_else():

@@ -58,6 +58,7 @@ import yaml
 # The project comes from --project, never from this file's location: the library sits in the
 # presenter's repository, not in the project it builds for (lib/project.py).
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from project_records import read_decisions, read_questions  # noqa: E402
 from project import audit_record_dirs_of, take_project, slide_text_dir, project_text, lock_of, review_dir_of  # noqa: E402
 WS, PRES, ROOT = take_project(sys.argv, "build_review_bundle.py", presentations=True)
 OUT_DIR = PRES / "agent_review"
@@ -197,29 +198,6 @@ def subject(d):
     return {k: v for k, v in rec.items() if v not in (None, [], {}, "")}
 
 
-def split_decisions(text):
-    """docs/DECISIONS.md into one record per dated entry, fields kept as written."""
-    out = []
-    for block in re.split(r"\n---\n", text):
-        m = re.search(r"^##\s+(\d{4}-\d{2}-\d{2})\s+[-—]+\s*(.+)$", block, re.M)
-        if not m:
-            continue
-        rec = {"date": m.group(1), "title": m.group(2).strip(), "fields": {}}
-        for fm in re.finditer(r"\*\*([A-Za-z ]+?)\.\*\*\s*(.*?)(?=\n\*\*[A-Za-z ]+?\.\*\*|\Z)",
-                              block, re.S):
-            rec["fields"][fm.group(1).strip().lower()] = " ".join(fm.group(2).split())
-        out.append(rec)
-    return out
-
-
-def split_questions(text):
-    out = []
-    for m in re.finditer(r"^###\s+(Q\d+)\.\s*(.+?)$(.*?)(?=^###\s+Q|\Z)", text, re.M | re.S):
-        out.append({"id": m.group(1), "title": m.group(2).strip(),
-                    "body": " ".join(m.group(3).split())})
-    return out
-
-
 def audit_status():
     """Every audit result's status, by subtree and subject: the audit's own `status` field,
     which is what was true when it ran and never STALE by itself, with a note naming when
@@ -269,8 +247,8 @@ context_by_claim = {a["claim_id"]: {k: a.get(k) for k in
                                     ("relation", "support", "statement", "alternatives", "references")}
                     for a in (review.get("assessments") or [])}
 
-decisions = split_decisions((WS / "docs" / "DECISIONS.md").read_text())
-questions = split_questions((WS / "docs" / "QUESTIONS.md").read_text())
+decisions = read_decisions(WS / "docs")
+questions = read_questions(WS / "docs")
 audits = audit_status()
 
 decks = []
@@ -331,7 +309,11 @@ bundle = {
         "path": AV_SNAPSHOT.name, "taken_at": AV_TAKEN_AT,
         "sha256": hashlib.sha256(AV_SNAPSHOT.read_bytes()).hexdigest()}},
     "contract_version": claims_doc.get("contract_version"),
-    "contract_lock_version": str(_lock["contract"]["version"]),
+    # The contract this build read, from the release's own VERSION where the lock pins none
+    # (MQ95); the key keeps its name, which the bundle's readers and its tests use.
+    "contract_lock_version": (((_CONTRACT / "VERSION").read_text().strip()
+                               if (_CONTRACT / "VERSION").exists() else "")
+                              or str((_lock.get("contract") or {}).get("version") or "")),
     "claims_updated_at": claims_doc.get("updated_at"),
     "produced_by": {
         "agent_architecture": "An analysis agent (Claude, run as Claude Code inside a pinned Apptainer image) wrote and ran every script and wrote the claims and the figures; a separate Presenter agent writes the slides, building them through the analysis agent's build scripts from those claims and figures. Both work under a human who set the questions, reviewed each figure and slide, and ruled on wording and level of claim. The analysis agent's rules are in the workspace (CLAUDE.md).",

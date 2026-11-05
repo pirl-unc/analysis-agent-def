@@ -53,6 +53,10 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "lib", "presentation", "lib"))
+from project import audit_dir_of, audit_record_dirs_of  # noqa: E402
+
 QUALIFYING = {"independent_recompute", "direct_calculation", "source_implication"}
 LINE = "Independently verified observation"
 SAME_PASS_SECONDS = 600
@@ -113,7 +117,7 @@ def _qualifies(c):
 
 def statistics_check_ids(ws, claim_id):
     """IDs of the qualifying checks in the claim's own statistics audit."""
-    path = os.path.join(ws, "audit", "statistics", claim_id, "audit.yaml")
+    path = os.path.join(audit_dir_of(ws, "statistics"), claim_id, "audit.yaml")
     if not os.path.exists(path):
         return []
     doc = yaml.safe_load(open(path)) or {}
@@ -159,7 +163,7 @@ def bound_check_ids(ws, aid):
     """IDs of the qualifying checks in <aid>'s transformation audit that measured a declared bound:
     a T-<aid>-step-<n> check of a step that declares one, whose `observed` reports a value for every
     quantity the bound names."""
-    path = os.path.join(ws, "audit", "transforms", aid, "audit.yaml")
+    path = os.path.join(audit_dir_of(ws, "transforms"), aid, "audit.yaml")
     steps = bounded_steps(ws, aid)
     if not steps or not os.path.exists(path):
         return []
@@ -282,7 +286,7 @@ def claim_names(deck_dir, deck):
     return (json.load(open(path)) or {}).get("claim_names") or {}
 
 
-def chain_problems(slides, claims, statuses, names):
+def chain_problems(slides, claims, statuses, names, with_audit_slide=True):
     """What a collaborators deck carries that it must not (PRE-U16, PRE-U17)."""
     out = []
     for name, texts in slides:
@@ -300,8 +304,8 @@ def chain_problems(slides, claims, statuses, names):
     if figs > MAX_FIGURE_SLIDES:
         out.append(f"{figs} figures, more than {MAX_FIGURE_SLIDES} (PRE-U16)")
     audit = [texts for name, texts in slides if name == AUDIT_SLIDE]
-    if len(audit) != 1:
-        out.append(f"{len(audit)} audit-statement slides, not one (PRE-U17)")
+    if len(audit) != (1 if with_audit_slide else 0):
+        out.append(f"{len(audit)} audit-statement slides, not {'one' if with_audit_slide else 'none'} (PRE-U17)")
     said = " ".join(" ".join(t) for t in audit)
     for cid in claims:
         st = statuses.get(cid, "missing from audit view")
@@ -310,7 +314,7 @@ def chain_problems(slides, claims, statuses, names):
         if st == "FAIL" or st not in STATUSES:
             out.append(f"{cid} is {st}: the deck cannot be built while a claim it states has failed an audit "
                        "or has no row in the audit view (PRE-U17)")
-        elif st != "PASS" and (not names.get(cid) or names[cid] not in said):
+        elif with_audit_slide and st != "PASS" and (not names.get(cid) or names[cid] not in said):
             out.append(f"{cid} is {st} but the audit slide does not name it (PRE-U20)")
     return out
 
@@ -329,7 +333,7 @@ def audit_texts(ws):
         elif isinstance(x, list):
             for v in x:
                 walk(v)
-    for path in glob.glob(os.path.join(ws, "audit", "*", "*", "audit.yaml")):
+    for path in (p for _, d in audit_record_dirs_of(ws) for p in glob.glob(os.path.join(d, "*", "audit.yaml"))):
         try:
             walk(yaml.safe_load(open(path)))
         except (OSError, yaml.YAMLError):
@@ -363,7 +367,10 @@ def check_deck(ws, deck_dir, statuses, view, bundle_mtime, text_of=slide_text, u
     for cid in claims:
         st = statuses.get(cid, "missing from audit view")
         if st != "PASS":
-            notes.append(f"{cid} shown with status {st}; " + ("the audit slide must name it (PRE-U20)" if chainless
+            notes.append(f"{cid} shown with status {st}; " + (("the audit slide must name it (PRE-U20)"
+                                                                if deck.get("audit_statement_slide", True) is not False
+                                                                else "the companion document names it (PRE-U24)")
+                                                               if chainless
                          else "its slide must carry it (PRE-Q04)"))
         if (unaudited or {}).get(cid):
             notes.append(f"{cid} shown with status {st}, but no audit has run on its evidence "
@@ -376,7 +383,8 @@ def check_deck(ws, deck_dir, statuses, view, bundle_mtime, text_of=slide_text, u
         text = text_of(pptx[0])
         found = text.count(LINE)
         if chainless:
-            problems += chain_problems(slides_of(pptx[0]), claims, statuses, claim_names(deck_dir, deck))
+            problems += chain_problems(slides_of(pptx[0]), claims, statuses, claim_names(deck_dir, deck),
+                                       deck.get("audit_statement_slide", True) is not False)
         if deck.get("audience") in NO_CHECKS:
             shown = [ln for ln in text.splitlines() if MENTION.search(ln)]
             if shown:

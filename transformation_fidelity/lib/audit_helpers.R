@@ -441,13 +441,13 @@ audit_check_equal <- function(entry, description, expected, observed, method, ..
 }
 
 # Stage 1 as one check: every declared input (an artifact's `inputs`, a figure's
-# `sources`) and the output (`output`, or the first of `outputs`) exist and match
+# `sources`) and every declared output (`output` and each of `outputs`) exist and match
 # the recorded SHA-256. `ok` says whether the script may go on to Stage 2; a
 # missing file is NOT_RUN, a differing checksum FAIL, as the rule file says.
 audit_stage1 <- function(manifest, subject_dir, evidence = "verification/recompute.R") {
     entries <- c(manifest[["inputs"]], manifest[["sources"]])
     # exact names: `$output` would partially match a figure's `outputs`
-    outs <- if (!is.null(manifest[["output"]])) list(manifest[["output"]]) else manifest[["outputs"]]
+    outs <- c(if (!is.null(manifest[["output"]])) list(manifest[["output"]]), manifest[["outputs"]])
     lines <- character(); status <- "PASS"
     for (e in c(entries, outs)) {
         path <- audit_resolve(e$path, subject_dir)

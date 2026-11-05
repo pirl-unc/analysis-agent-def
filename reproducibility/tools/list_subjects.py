@@ -11,13 +11,14 @@ whether the script its manifest's `generated_by.code` records still has that
 checksum in the project (the code on disk is the code that made the output; a
 clone of HEAD then reruns the same code), the image it records and whether its
 `software_sha256` matches the lock's, and
-whether the current reproduction result is missing or stale, by the contract's
-rule (`audit_contract.md`, "The audit view"): the output checksum in the manifest
-differs from the one the result recorded, or the manifest's `created_at` is later
-than the result's `evaluated_at` (the script ran again; the output may be
-byte-identical, but the result says nothing about the manifest as it is now).
+whether the current reproduction result is missing or stale. Stale is the answer of the
+contract's own audit view (`audit_contract.md`, "The audit view"), asked rather than
+worked out again: a subject marked here is a subject that view shows as STALE, whatever
+part of it changed, and a tool that keeps its own comparison reads current on the day the
+two differ.
 """
 import argparse
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -25,12 +26,25 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from repro_result import current_result, manifest_outputs, run_identity, sha256_of, workspace_dir  # noqa: E402
+from repro_result import (current_result, lock_file, manifest_outputs, pinned_contract_dir,  # noqa: E402
+                          run_identity, sha256_of, workspace_dir)
 
 
 def git(path, *args):
     r = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else None
+
+
+def view_statuses(project, ws):
+    """{subject: status} for this audit from the pinned contract's audit view."""
+    tools = pinned_contract_dir(project) / "tools"
+    if not (tools / "audit_view.py").is_file():
+        raise SystemExit(f"list_subjects: no audit_view.py under {tools}, so staleness cannot be read")
+    sys.path.insert(0, str(tools))
+    spec = importlib.util.spec_from_file_location("audit_view", tools / "audit_view.py")
+    view = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(view)
+    return view.load_results(ws)["reproducibility"]
 
 
 def main():
@@ -40,7 +54,7 @@ def main():
     a = ap.parse_args()
     project = Path(a.project).resolve()
     ws = workspace_dir(project)
-    lock = yaml.safe_load((project / "contract.lock.yaml").read_text()) or {}
+    lock = yaml.safe_load(lock_file(project).read_text()) or {}
     lock_sw = (lock.get("image") or {}).get("software_sha256")
     head = git(project, "rev-parse", "--short", "HEAD")
     dirty = git(project, "status", "--short")
@@ -49,6 +63,7 @@ def main():
     proj = {"subject": "PROJECT", "head": head, "clean": (dirty == "") if dirty is not None else None,
             "instructions": instructions, "result": (current_result(project, "PROJECT") or {}).get("status")}
     rows = []
+    view = view_statuses(project, ws)
     for sub in ("artifacts", "figures"):
         for d in sorted((ws / sub).glob("*")):
             if not d.is_dir() or not (d / "manifest.yaml").exists():
@@ -66,11 +81,8 @@ def main():
             outs = manifest_outputs(m)
             old = current_result(project, sid)
             recorded = ((old or {}).get("subjects") or [{}])[0].get("sha256")
-            # The same string comparison the contract's audit_view.py makes: both stamps are
-            # written in the one format the contract prescribes, so the text order is the time order.
-            created, evaluated = str(m.get("created_at") or ""), str((old or {}).get("evaluated_at") or "")
             output_changed = bool(outs) and recorded != outs[0].get("sha256")
-            rerun_since = bool(created) and bool(evaluated) and created > evaluated
+            stale = view.get(sid) == "STALE"
             # The same identity as the current result recorded: the rerun would repeat
             # that result; a new result cites it instead of running (D-50).
             old_ident = ((old or {}).get("subjects") or [{}])[0].get("run_identity")
@@ -80,10 +92,10 @@ def main():
                          "image": f"{img.get('name', '?')} {img.get('version', '?')}" if img else None,
                          "software_matches_lock": (img.get("software_sha256") == lock_sw) if img.get("software_sha256") and lock_sw else None,
                          "result": (old or {}).get("status"),
-                         "needs_audit": old is None or output_changed or rerun_since,
+                         "needs_audit": old is None or stale,
                          "unchanged_since": unchanged_since,
-                         "stale_reason": None if old is None else "output changed" if output_changed
-                         else "manifest rewritten since the result" if rerun_since else None})
+                         "stale_reason": None if old is None or not stale else "output changed" if output_changed
+                         else "another part this audit reads changed"})
     if a.yaml:
         print(yaml.safe_dump({"project": proj, "subjects": rows}, sort_keys=False))
         return
@@ -99,9 +111,10 @@ def main():
     # whether or not its run identity is the recorded one.
     n = sum(1 for r in rows if r["needs_audit"])
     n_eq = sum(1 for r in rows if r["needs_audit"] and r["unchanged_since"])
-    print(f"\n{len(rows)} subject(s); {n} marked * (no current result, the output changed since, or the manifest "
-          f"was rewritten since: {sum(1 for r in rows if r['stale_reason'] == 'output changed')} changed, "
-          f"{sum(1 for r in rows if r['stale_reason'] == 'manifest rewritten since the result')} rewritten); "
+    print(f"\n{len(rows)} subject(s); {n} marked * (no current result, or the audit view shows it STALE: "
+          f"{sum(1 for r in rows if r['stale_reason'] == 'output changed')} with a changed output, "
+          f"{sum(1 for r in rows if r['stale_reason'] == 'another part this audit reads changed')} with another "
+          f"part this audit reads changed); "
           f"{n_eq} of them marked = instead (same inputs, outputs, code, image, "
           f"parameters and seed as the current result: cite it, do not rerun); "
           f"{sum(1 for r in rows if r['code_current'] is False)} whose recorded script changed since; "

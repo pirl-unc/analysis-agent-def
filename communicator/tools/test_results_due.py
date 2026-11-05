@@ -103,6 +103,20 @@ def main():
     expect(len(left) == 1 and "figure_fidelity" in str(left[0]["result"]),
            f"and writing one of them leaves the other audit's due: {left}")
 
+    with tempfile.TemporaryDirectory() as d:
+        other = pathlib.Path(d)
+        text = other / "communicator" / "output"
+        result(other, "C001", "2026-11-04T17:17:00+0000", "statistics", "statistics")
+        write_text(text, "C001", "2026-11-04T17:17:00+0000", "statistics")
+        copy = other / "statistics" / "scratch" / "prev_2026-11-04" / "C001"
+        copy.mkdir(parents=True)
+        (copy / "audit.yaml").write_text(yaml.safe_dump({
+            "audit_id": "statistics-C001-old", "audit_type": "statistics",
+            "evaluated_at": "2026-11-03T14:12:46+0000", "status": "PASS",
+            "subjects": [{"id": "C001", "path": "x", "sha256": "y"}], "checks": []}))
+        expect(not [r for r in rd.rows([other], text) if r["due"]],
+               "an older copy under scratch/ is passed over and the live result stays written up")
+
     trashed = root / "transformation_fidelity" / ".trash" / "old" / "output" / "A014"
     trashed.mkdir(parents=True)
     (trashed / "audit.yaml").write_text(yaml.safe_dump({

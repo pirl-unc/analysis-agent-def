@@ -66,6 +66,17 @@ def for_agent(project, agent):
             "workspace": str(p / "analysis" / "output")}
 '''
 
+# The audit view as far as these cases need it: A01 reads as the contract's view would
+# have it, and a marker file stands for a part of the subject changing with the output
+# bytes untouched, which is the case a comparison of checksums cannot see.
+VIEW_STAND_IN = '''\
+from pathlib import Path
+
+def load_results(ws):
+    stale = (Path(ws) / "artifacts" / "A01_x" / "IDENTITY_CHANGED").exists()
+    return {"transformation": {"A01": "STALE" if stale else "PASS"}}
+'''
+
 BROKEN = {
     "a resolver that raises": "def for_agent(project, agent):\n    raise KeyError(agent)\n",
     "an answer without results": "def for_agent(project, agent):\n    return {'workspace': '/x', 'shape': 's'}\n",
@@ -107,6 +118,13 @@ def check_tools(shape, project, contract, workspace, results):
            lineage.returncode == 0 and "A01    output" in lineage.stdout)
     expect(f"{shape}: check_lineage reads A01's result from {results.relative_to(project)}",
            "A01    result        current  T-A01-x" in lineage.stdout)
+    marker = workspace / "artifacts" / "A01_x" / "IDENTITY_CHANGED"
+    marker.write_text("")
+    stale = run("check_lineage.py", project, contract=contract)
+    expect(f"{shape}: check_lineage marks what the audit view calls STALE with the output unchanged",
+           "A01    result   *    stale: the contract's audit view shows STALE" in stale.stdout
+           and "1 subject(s) marked *" in stale.stdout)
+    marker.rename(project.parent / f"{shape}_marker")
     install = run("install_lib.py", project, "--allow-dirty", contract=contract)
     expect(f"{shape}: install_lib installs lib/ into {results.relative_to(project)}/lib",
            install.returncode == 0 and (results / "lib" / "INSTALL.yaml").is_file()
@@ -126,6 +144,7 @@ def main():
     # Single-workspace under a contract without tools/paths.py: the fallback.
     old = tmp / "contract_old"
     (old / "tools").mkdir(parents=True)
+    (old / "tools" / "audit_view.py").write_text(VIEW_STAND_IN)
     single = tmp / "single" / "project"
     make_project(single, single / "workspace", single / "workspace" / "audit" / "transforms")
 
@@ -133,6 +152,7 @@ def main():
     new = tmp / "contract_new"
     (new / "tools").mkdir(parents=True)
     (new / "tools" / "paths.py").write_text(STAND_IN)
+    (new / "tools" / "audit_view.py").write_text(VIEW_STAND_IN)
     copy = tmp / "copy" / "project"
     make_project(copy, copy / "analysis" / "output", copy / "transformation_fidelity" / "output")
 

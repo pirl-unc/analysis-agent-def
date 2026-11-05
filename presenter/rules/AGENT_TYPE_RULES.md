@@ -227,7 +227,8 @@ what the evidence supports and no more?
   `deck_check.py` counts, so splitting one figure into panels on their own slides is
   free even where it makes the deck longer.
 * PRE-U17: A `collaborators` deck carries no process slide, no provenance page, no
-  artifact, figure or claim ID in its text, and no audit status beside a result. One
+  artifact, figure or claim ID in its text, and no audit status beside a result. Unless
+  PRE-U31 leaves it out, one
   slide of its own states what the audits say about the results the deck shows: that
   they passed, and which of them did not and what is outstanding for each (PRE-U20).
   Read that statement from the audit view snapshot `deck.yaml` records; never type
@@ -235,8 +236,14 @@ what the evidence supports and no more?
   audit, or has no row in the audit view at all. A warning stops nothing: the deck
   builds, the statement slide carries it (PRE-U20) and the companion document names
   it (PRE-U24).
+* PRE-U31: Leave the audit statement slide out of a `collaborators` deck whose
+  `decks.json` entry sets `audit_statement_slide: false`, and set that only on the
+  user's word for that deck. The build still stops as PRE-U17 says, the companion
+  document is still written (PRE-U24), and the guide slide still names it (PRE-U26),
+  so no text of the deck may promise a slide it does not carry.
 * PRE-U20: Build the deck when a shown claim's audits are unfinished or raised a
-  warning, and name that claim on the audit statement slide by the reader's name for
+  warning, and name that claim on the audit statement slide, where the deck carries
+  one, by the reader's name for
   the result and the deck's figure numbers for it, saying in the reader's own words,
   not the audit view's status words, which of these it is:
   * a warning the project accepted: what was accepted, by whom, when, and the

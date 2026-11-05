@@ -32,8 +32,11 @@ then one line per subject on the state of its transformation result under
 must take again (audit_contract.md, "The audit view"):
 
   A07  result        current  T-A07-20260919T0608
-  A08  result   *    stale: output sha256 differs from the result's
+  A08  result   *    stale: the contract's audit view shows STALE
   F06  result   *    missing
+
+Stale is the answer of the pinned contract's audit view, asked rather than worked out
+again, so this column and that view cannot differ.
 
 and a final summary. Exit code 1 when any file is missing or differs. A subject
 without declared steps, or with steps that lack a `kind`, is still valid under
@@ -45,8 +48,8 @@ contract's tools/validate_project.py once it has run against more than one proje
 """
 
 import argparse
-import datetime as dt
 import hashlib
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -90,10 +93,8 @@ def declared_inputs(subject):
 
 def declared_outputs(subject):
     m = subject["manifest"]
-    if subject["kind"] == "artifact":
-        out = m.get("output")
-        return [out] if isinstance(out, dict) and out.get("path") else []
-    return [o for o in (m.get("outputs") or []) if isinstance(o, dict) and o.get("path")]
+    declared = [m.get("output")] if subject["kind"] == "artifact" else []
+    return [o for o in declared + list(m.get("outputs") or []) if isinstance(o, dict) and o.get("path")]
 
 
 def declared_steps(subject):
@@ -164,49 +165,27 @@ def check_file(subject_dir, entry):
     return ("OK" if observed == recorded else "DIFFERS"), observed
 
 
-def as_time(value):
-    """A timestamp as an aware datetime, None when absent or unreadable. YAML
-    loads `...Z` or `...+00:00` as a datetime and `...+0000` as a string, and two
-    strings with other offsets or a space for the T do not order as times."""
-    if isinstance(value, dt.datetime):
-        t = value
-    elif isinstance(value, dt.date):
-        t = dt.datetime(value.year, value.month, value.day)
-    elif value:
-        text = str(value).strip().replace("Z", "+00:00")
-        try:
-            t = dt.datetime.fromisoformat(text)
-        except ValueError:
-            try:
-                t = dt.datetime.strptime(text, "%Y-%m-%dT%H:%M:%S%z")
-            except ValueError:
-                return None
-    else:
-        return None
-    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+def view_statuses(workspace):
+    """{subject: status} for this audit from the pinned contract's audit view."""
+    tools = project_paths.contract_dir() / "tools"
+    if not (tools / "audit_view.py").is_file():
+        raise SystemExit(f"check_lineage: no audit_view.py under {tools}, so staleness cannot be read")
+    sys.path.insert(0, str(tools))
+    spec = importlib.util.spec_from_file_location("audit_view", tools / "audit_view.py")
+    view = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(view)
+    return view.load_results(Path(workspace))["transformation"]
 
 
-def result_state(results, subject, sid):
+def result_state(results, sid, view):
     """State of the subject's current transformation result: ("current", note),
-    ("stale", why) or ("missing", ""). A result is stale when the output checksum
-    its manifest lists now differs from the one the result recorded, or when the
-    manifest's created_at is later than the result's evaluated_at (a declaration
-    fix with byte-identical output); audit_contract.md, "The audit view"."""
+    ("stale", why) or ("missing", ""), with stale taken from the audit view's row."""
     path = results / sid / "audit.yaml"
     if not path.is_file():
         return "missing", ""
+    if view.get(sid) == "STALE":
+        return "stale", "the contract's audit view shows STALE"
     result = yaml.safe_load(path.read_text()) or {}
-    recorded = next((s.get("sha256") for s in result.get("subjects") or []
-                     if isinstance(s, dict) and s.get("id") == sid), None)
-    outputs = declared_outputs(subject)
-    current = outputs[0].get("sha256") if outputs else None
-    if recorded != current:
-        return "stale", "output sha256 differs from the result's"
-    created = subject["manifest"].get("created_at")
-    evaluated = result.get("evaluated_at")
-    c, e = as_time(created), as_time(evaluated)
-    if c is not None and e is not None and c > e:
-        return "stale", f"manifest created_at {created} is later than evaluated_at {evaluated}"
     return "current", str(result.get("audit_id") or "")
 
 
@@ -228,6 +207,7 @@ def main():
     if unknown:
         raise SystemExit(f"unknown subject(s): {', '.join(unknown)}")
 
+    view = view_statuses(workspace)
     bad = undeclared = to_audit = 0
     for sid in (s for s in order if s in wanted):
         subj = subjects[sid]
@@ -251,7 +231,7 @@ def main():
             note += f"; {without} without a kind"
         undeclared += not kinds or without > 0
         print(f"{sid:<6} steps         {label}{note}")
-        state, why = result_state(results, subj, sid)
+        state, why = result_state(results, sid, view)
         mark = " " if state == "current" else "*"
         detail = f"{state}: {why}" if state == "stale" else (f"{state}  {why}" if why else state)
         print(f"{sid:<6} result   {mark}    {detail}")

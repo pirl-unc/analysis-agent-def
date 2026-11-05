@@ -97,6 +97,17 @@ CATALOG_HEADING = "### Reproducibility (`P`)"
 _catalog_cache = {}
 
 
+def lock_file(root):
+    """The project's lock under `root`: the bound copy at the root, or the tracked one in
+    `meta_data/`, which is all a clone holds. The root file a launch leaves is empty, so
+    it counts only when it holds something."""
+    bound = Path(root) / "contract.lock.yaml"
+    if bound.is_file() and bound.stat().st_size:
+        return bound
+    tracked = Path(root) / "meta_data" / "contract.lock.yaml"
+    return tracked if tracked.is_file() else bound
+
+
 def contract_dirs(project_root="/project"):
     """Where the pinned contract may be: $REPRO_CONTRACT_DIR, then the /contract bind, then the
     `contract.path` of the project's lock."""
@@ -105,7 +116,7 @@ def contract_dirs(project_root="/project"):
     if os.environ.get("REPRO_CONTRACT_DIR"):
         dirs.append(Path(os.environ["REPRO_CONTRACT_DIR"]))
     dirs.append(Path("/contract"))
-    lock = Path(project_root) / "contract.lock.yaml"
+    lock = lock_file(project_root)
     if lock.exists():
         path = ((yaml.safe_load(lock.read_text()) or {}).get("contract") or {}).get("path")
         if path:
@@ -413,7 +424,8 @@ def rerun_block(clone_path, image=None, clean=None):
     it is never clean and says nothing about the state that was cloned. When it is not
     given, the status is read now."""
     clone = Path(clone_path)
-    lock = yaml.safe_load((clone / "contract.lock.yaml").read_text()) if (clone / "contract.lock.yaml").exists() else {}
+    lock_path = lock_file(clone)
+    lock = (yaml.safe_load(lock_path.read_text()) or {}) if lock_path.exists() else {}
     img = image or (lock.get("image") or {})
     if clean is None:
         status = git(clone, "status", "--short")

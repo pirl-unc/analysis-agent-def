@@ -90,7 +90,7 @@ def deck_numbers(deck, slides_doc, all_figs, all_ctx):
         sec = dict(sec)
         sec.update((sec.pop("audiences", None) or {}).get(aud) or {})
         secs.append(sec)
-    shown = [x["figure"] for x in slides_doc["slides"] if x["figure"] in deck["figures"]]
+    shown = [x["figure"] for x in slides_doc["slides"] if deck.get("figures") is None or x["figure"] in deck["figures"]]
     ctx = {c["id"] for c in slides_doc.get("context") or [] if c.get("id")
            and not ((c.get("audiences") or {}).get(aud) or {}).get("omit")}
     p = plan(deck.get("story"), secs, shown, all_figs, ctx, supplement=slides_doc.get("supplement"), all_ctx=all_ctx)

@@ -88,6 +88,16 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+# The audit view as far as these cases need it: a marker file beside a subject stands for
+# a part of it changing with its output bytes untouched.
+VIEW_STAND_IN = '''\
+from pathlib import Path
+
+def load_results(ws):
+    return {"reproducibility": {"A01": "STALE"} if list(Path(ws).glob("artifacts/*/IDENTITY_CHANGED")) else {}}
+'''
+
+
 def contract(tmp, name, resolver):
     """A contract directory with tools/paths.py (`resolver` text) or without (None), and the
     real audit_contract.md where one is reachable, so the catalog the library reads is the
@@ -96,6 +106,7 @@ def contract(tmp, name, resolver):
     (c / "tools").mkdir(parents=True)
     if resolver is not None:
         (c / "tools" / "paths.py").write_text(resolver)
+    (c / "tools" / "audit_view.py").write_text(VIEW_STAND_IN)
     if CATALOG_SOURCE:
         shutil.copyfile(CATALOG_SOURCE, c / "audit_contract.md")
     if SCHEMA_SOURCE:
@@ -158,6 +169,24 @@ def run_tools(root, proj, clone, env, results, ws_rel, label):
     subjects = [s["subject"] for s in (doc or {}).get("subjects") or []]
     expect(subjects == ["A01"] and ((doc or {}).get("subjects") or [{}])[0].get("code_current") is True,
            f"{label}: list_subjects.py <project> finds A01 and its script in the analysis workspace (got {subjects}, {r.stderr.strip()[-120:]})")
+    subject = next(proj.rglob("artifacts/A01*"))
+    stem = label.replace(" ", "_")
+    sha = (yaml.safe_load((subject / "manifest.yaml").read_text())["output"]).get("sha256")
+    held = results / "A01" / "audit.yaml"
+    held.parent.mkdir(parents=True, exist_ok=True)
+    held.write_text(yaml.safe_dump({"audit_id": "P-A01-x", "status": "PASS", "subjects": [{"id": "A01", "sha256": sha}]}))
+
+    def row():
+        r = sh(sys.executable, root / "tools" / "list_subjects.py", proj, "--yaml", env=env)
+        return ((yaml.safe_load(r.stdout) if r.returncode == 0 else {}) or {}).get("subjects", [{}])[0]
+    expect(row().get("needs_audit") is False, f"{label}: list_subjects.py leaves a current result unmarked")
+    marker = subject / "IDENTITY_CHANGED"
+    marker.write_text("")
+    now = row()
+    expect(now.get("needs_audit") is True and now.get("stale_reason") == "another part this audit reads changed",
+           f"{label}: list_subjects.py marks what the audit view calls STALE with the output unchanged (got {now})")
+    marker.rename(proj.parent / f"{stem}_marker")
+    held.rename(proj.parent / f"{stem}_result.yaml")
     expect(any(i == f"{ws_rel}/scripts/run_chain.sh" for i in (doc or {}).get("project", {}).get("instructions") or []),
            f"{label}: list_subjects.py finds run_chain.sh under {ws_rel}")
     if clone:
@@ -208,6 +237,12 @@ def main():
                "the clone is resolved with the same call: its analysis workspace is analysis/output")
         env = dict(os.environ, REPRO_CONTRACT_DIR=str(new_contract))
         run_tools(ROOT, per, clone, env, results, "analysis/output", "one-folder-per-agent")
+        tracked = tmp / "clone_with_the_lock_in_meta_data"
+        (tracked / "meta_data").mkdir(parents=True)
+        (tracked / "contract.lock.yaml").write_text("")      # what a launch leaves at the root
+        (tracked / "meta_data" / "contract.lock.yaml").write_text(yaml.safe_dump({"image": {"name": "agent_r"}}))
+        expect(pr.rerun_block(tracked, clean=True)["image"] == {"name": "agent_r"},
+               "rerun_block reads the lock from meta_data/ when the clone's root holds none")
         try:
             if not CATALOG_SOURCE:
                 raise SkipCatalog()

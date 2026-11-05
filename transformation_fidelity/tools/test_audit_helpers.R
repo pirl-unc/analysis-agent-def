@@ -760,6 +760,15 @@ s1m$inputs <- rev(s1m$inputs); s1q <- audit_stage1(s1m, fdir)
 check_id("audit_stage1: FAIL when one input differs and another is missing, in either order; ok is FALSE",
          identical(s1r$check$status, "FAIL") && identical(s1q$check$status, "FAIL") && !s1r$ok && !s1q$ok)
 
+## a manifest holding both fields: the second declared output is compared too
+both <- file.path(fdir, "second_output.txt"); writeLines("second", both)
+s2m <- list(inputs = list(), output = list(path = "second_output.txt", sha256 = audit_sha256(both)),
+            outputs = list(list(path = "second_output.txt", sha256 = "0000")))
+s2r <- audit_stage1(s2m, fdir)
+s2m$outputs[[1]]$sha256 <- audit_sha256(both); s2p <- audit_stage1(s2m, fdir)
+check_id("audit_stage1: reads `outputs` beside `output`: FAIL on the second's checksum, two outputs counted when both match",
+         identical(s2r$check$status, "FAIL") && identical(s2p$check$status, "PASS") && grepl("2 output", s2p$check$observed))
+
 ## the checksum cache: a repeated call gives the same sum; a rewritten file is hashed again
 cf1 <- file.path(fdir, "cache.txt"); writeLines("a", cf1); h1 <- audit_sha256(cf1); h1b <- audit_sha256(cf1)
 writeLines("bb", cf1); h2 <- audit_sha256(cf1)

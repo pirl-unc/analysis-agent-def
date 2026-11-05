@@ -228,12 +228,21 @@ from audience import shows_checks, check_mentions, chain_traces, figure_count, M
 # the lock's contract.path on the host, where the lock sits beside the workspace.
 _CONTRACT = Path("/contract")
 _lock = yaml.safe_load(lock_of(ROOT).read_text())
-if not (_CONTRACT / "VERSION").exists():
-    _CONTRACT = Path(_lock["contract"]["path"])
-# The contract version the project is pinned to, for the transparency slide, read from the lock
-# like the skills below rather than typed (PRE-M05). Each provenance slide keeps the version its
-# figure was made under, from the figure's own manifest.
-CONTRACT_VERSION = str(_lock["contract"]["version"])
+# A lock pins no contract since the pinning change (MQ95 in meta/QUESTIONS.yaml), so the block it
+# used to carry may be absent; a copy that still names one, as a copy made for an adversarial run
+# can, is read by the release it names.
+_named = _lock.get("contract") or {}
+if not (_CONTRACT / "VERSION").exists() and _named.get("path"):
+    _CONTRACT = Path(_named["path"])
+# The version of the contract this build read, for the transparency slide: the bound release's own
+# VERSION file, and the lock's version where a copy still pins one (PRE-M05). Each provenance slide
+# keeps the version its figure was made under, from the figure's own manifest.
+CONTRACT_VERSION = (((_CONTRACT / "VERSION").read_text().strip()
+                     if (_CONTRACT / "VERSION").exists() else "")
+                    or str(_named.get("version") or ""))
+if not CONTRACT_VERSION:
+    raise SystemExit(f"build_deck.py: no contract VERSION at {_CONTRACT} and none in "
+                     f"{lock_of(ROOT)}; the transparency slide cannot name the version.")
 # The transparency slide and the agent review bundle name the writing skills in force and the
 # skills collection's commit, both read here rather than typed into slide text (0.1.42,
 # presentation_provenance.md, "Transparency"): a hand-kept name goes stale silently, as
@@ -424,7 +433,7 @@ except ValueError as e:
 OTHER_NUMBERS, OTHER_DECK = {}, None
 if CHAIN:
     for _d in DECKS:
-        if _d["id"] != SPEC["id"] and _d.get("figures"):
+        if _d["id"] != SPEC["id"] and (_d.get("figures") or _d.get("story")):
             OTHER_NUMBERS = deck_numbers(_d, json.loads((slide_text_dir(PRES, DECKS, _d)
                                                            / "slides.json").read_text()), _ALL_FIGS, _ALL_CTX)
             OTHER_DECK = {"collaborators": "Collaborators deck"}.get(_d["audience"], _d["id"] + " deck")
@@ -467,6 +476,9 @@ S["slides"] = [s for sec in PLAN for kind, f in sec["items"] if kind == "fig"
                for s in (_by_fig[f] if PACK else _by_fig[f][-1:])]
 _PLACED_CTX = {i for sec in PLAN for kind, i in sec["items"] if kind == "ctx"}
 # What process.json may call an approach, given the manifest's method_status.
+# The text of the link from a result page to the first page of its independent checks.
+CHECKS_LINK = re.compile(r"\d+ independent checks? →$")
+
 APPROACH_OK = {"standard": {"Standard"}, "nonstandard": {"Project choice"},
                "descriptive": {"Project choice", "Standard summary"}}
 
@@ -972,26 +984,6 @@ def slide_verification(fig):
     return out
 
 
-def ver_count_phrase(ver, claims_order):
-    """What the result slide says about its entries: how many, from which audits, did not use the
-    analysis's own code."""
-    st = [r for r in ver if r.get("kind") != "bound"]
-    bd = [r for r in ver if r.get("kind") == "bound"]
-    cl = sorted({r["claim_id"] for r in st}, key=claims_order.index)
-    parts = []
-    if st:
-        parts.append(f"{len(st)} check{'s' if len(st) != 1 else ''} in the statistics audit{'s' if len(cl) > 1 else ''} of "
-                     + (" and ".join([", ".join(cl[:-1]), cl[-1]]) if len(cl) > 1 else cl[0]))
-    if bd:
-        parts.append(f"{len(bd)} of {'a bound' if len(bd) == 1 else 'bounds'} declared for "
-                     f"{'a step' if len(bd) == 1 else 'steps'} of {'their' if len(claims_order) > 1 else 'its'} evidence")
-    if len(parts) == 1 and st:
-        return f"{parts[0]} did not use the analysis's own code"
-    parts = [re.sub(r"^(\d+) checks? ", r"\1 ", x) for x in parts]
-    n = len(ver)
-    return f"{n} check{'s' if n != 1 else ''} did not use the analysis's own code ({'; '.join(parts)})"
-
-
 if DRY and not SHOW_CHECKS:
     print(f"dry run, {SPEC['id']} deck: audience {AUDIENCE} is shown no independent checks (PRE-U11); nothing written.")
     raise SystemExit(0)
@@ -1316,16 +1308,13 @@ def text_slide(i, fig):
     note = []
     if CHAIN:
         note.append([(analysis_note(fig), False, INK3)])
-        note.append([("Provenance →", True, ACC)])
+        line = [("Provenance →", True, ACC)]
+        # One link to the first page of the checks: they run consecutively after the figure, so it
+        # reaches all of them, and a sentence with a link per page cost three Dotti columns their floor.
         if SHOW_CHECKS and ver:
-            line = [(f"Independent verification: {ver_count_phrase(ver, s.get('claims') or [])}; each is shown in "
-                     f"full on the slide{'s' if len(fig['ver_pages']) > 1 else ''} after the figure:  ", False, INK2)]
-            for k in range(1, len(fig["ver_pages"]) + 1):
-                line.append((f"Independent checks, page {k} →", True, ACC))
-                if k < len(fig["ver_pages"]):
-                    line.append(("  ", False, INK2))
-            note.append(line)
-        elif SHOW_CHECKS:
+            line.append((f"   {len(ver)} independent check{'s' if len(ver) != 1 else ''} →", True, ACC))
+        note.append(line)
+        if SHOW_CHECKS and not ver:
             note.append([("Independent verification: no claim on this slide has a passing check that did not use "
                           "the analysis's own code.", False, INK3)])
     def note_height(lw):
@@ -1359,7 +1348,7 @@ def text_slide(i, fig):
             r = run(p, t, NOTE_PT, b, c)
             if t == "Provenance →":
                 link = r
-            elif t.startswith("Independent checks, page"):
+            elif CHECKS_LINK.search(t):
                 ver_links.append(r)
 
     _, f = tb(sl, Inches(rx), Inches(top_in), Inches(rw), Inches(avail))
@@ -2007,7 +1996,11 @@ if not CHAIN and not PACK:
         # --fit still measures the other pages; the real build will stop here.
         print(f"fit, {SPEC['id']} deck: the audit statement was not measured, because the build would stop "
               f"there: {e}")
-if not CHAIN and AUDIT_STATEMENT:
+# A deck's `audit_statement_slide: false` in decks.json leaves this one slide out (PRE-U31). The
+# statement above is still worked out, so a failed audit or a claim the view does not hold still
+# stops the build, and the companion document is still written.
+AUDIT_SLIDE = SPEC.get("audit_statement_slide", True) is not False
+if not CHAIN and AUDIT_STATEMENT and AUDIT_SLIDE:
     sl = new_slide("Audits")
     _, f = tb(sl, Inches(0.6), Inches(0.35), Inches(12.1), Inches(0.7))
     run(f.paragraphs[0], "Did the results in this deck pass their audits?", 24, True, INK)
@@ -2362,10 +2355,9 @@ def names_target(text, source_name, target_name):
         return None if tok[0] == "Provenance" and src[-1] in tok else f"names the appendix slide of {src[-1]}"
     if text.strip() == "← Result":
         return None if tok[:3] == ["Analysis", src[1], "text"] and src[-1] in tok else f"names the text page of {src[-1]}"
-    m = re.match(r"Independent checks, page (\d+) →$", text.strip())
-    if m:
-        ok = tok[:4] == ["Analysis", src[1], "verification", m.group(1)] and tok[-1] == src[-1]
-        return None if ok else f"names page {m.group(1)} of the independent checks of {src[-1]}"
+    if CHECKS_LINK.search(text):
+        ok = tok[:4] == ["Analysis", src[1], "verification", "1"] and tok[-1] == src[-1]
+        return None if ok else f"names the first page of the independent checks of {src[-1]}"
     if text.strip() == "← Steps":
         return None if target_name == "Processing steps" else "names the Processing steps slide"
     m = re.search(r"\bfigure (\d+)\b", text)
@@ -2517,7 +2509,7 @@ def link_kind(t):
     t = t.strip()
     if t in ("Provenance →", "← Result", "← Steps"):
         return t
-    if t.startswith("Independent checks"):
+    if CHECKS_LINK.search(t):
         return "independent checks"
     if t.startswith("figure"):
         return "used by"
@@ -2591,6 +2583,7 @@ if PACK:
 else:
     AV_SNAPSHOT.write_text(AV_SNAPSHOT_TEXT)
     _deck_yaml = {"audience": AUDIENCE,
+                  **({} if CHAIN or AUDIT_SLIDE else {"audit_statement_slide": False}),
                   "claims": DECK_CLAIMS,
                   "figures": [fig["spec"]["figure"] for fig in FIGS],
                   # The file the deck's text comes from, relative to the deck directory; a subset deck is
@@ -2701,9 +2694,12 @@ elif not CHAIN:
         "answer, one entry per panel, limitations, main caveat, methods) and a figure page holding the question and the",
         "figure alone (PRE-U21), and none of",
         "the processing chain: no process slide, no Processing steps section, no provenance page, no artifact, figure",
-        "or claim ID in its text and no audit status beside a result (PRE-U17, contract 0.1.55). One slide states what",
+        "or claim ID in its text and no audit status beside a result (PRE-U17, contract 0.1.55). "
+        + ("One slide states what" if AUDIT_SLIDE else
+           "`decks.json` sets `audit_statement_slide: false` for this deck, so no slide states what"),
         "the audits found, read at build time from `audit_view_snapshot.yaml` and `dispositions.yaml`; the build stops",
-        "rather than write it when a stated claim is neither PASS nor ACCEPTED. It reads, as built:",
+        "when a stated claim has failed an audit or has no row in the audit view. "
+        + ("It reads, as built:" if AUDIT_SLIDE else "What the slide would have said, as built:"),
         "",
     ] + [f"> {t}" + ("  " if k < len(AUDIT_STATEMENT) - 1 else "") for k, t in enumerate(AUDIT_STATEMENT)] + [
         "",

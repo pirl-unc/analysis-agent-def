@@ -281,6 +281,35 @@ def test_collaborators_deck_limits_and_audit_statement(tmp_path):
     assert not any("figures, more than" in p for p in problems)
 
 
+def test_the_audits_are_read_from_each_auditors_own_folder(tmp_path):
+    # In a project with one folder per agent no audit is under the workspace: read from there, every
+    # entry a full deck shows was reported as a check the contract does not put on its claims.
+    ws = tmp_path / "analysis" / "output"
+    ws.mkdir(parents=True)
+    stats = tmp_path / "statistics" / "output" / "C001"
+    stats.mkdir(parents=True)
+    (stats / "audit.yaml").write_text(yaml.safe_dump({"checks": [
+        {"check_id": "S-C001-numbers", "method": "direct_calculation", "status": "PASS", "observed": "12 of 12"}]}))
+    assert deck_check.statistics_check_ids(str(ws), "C001") == ["S-C001-numbers"]
+    assert "12 of 12" in deck_check.audit_texts(str(ws))
+
+
+def test_a_deck_set_to_leave_the_audit_slide_out(tmp_path):
+    ws, deck = _collab(tmp_path, {"C003": "the interferon gene sets"})
+    held = yaml.safe_load(open(os.path.join(deck, "deck.yaml")))
+    held["audit_statement_slide"] = False
+    yaml.safe_dump(held, open(os.path.join(deck, "deck.yaml"), "w"))
+    figs = [("Figure 1 text F01", ["x"]), ("Figure 1 F01", ["x"])]
+    problems, notes = _run_collab(ws, deck, figs, {"C001": "WARN", "C003": "ACCEPTED"})
+    assert not any("audit-statement slides" in p or "audit slide" in p for p in problems)
+    assert any("companion document names it" in n for n in notes)
+    # The slide coming back, and a failed claim, are each still refused.
+    problems, _ = _run_collab(ws, deck, figs + [("Audits", ["x"])], {"C001": "PASS", "C003": "PASS"})
+    assert any("1 audit-statement slides, not none" in p for p in problems)
+    problems, _ = _run_collab(ws, deck, figs, {"C001": "FAIL", "C003": "PASS"})
+    assert any("C001 is FAIL" in p for p in problems)
+
+
 def test_a_figure_split_over_lettered_slides_counts_once(tmp_path):
     # The user's figure 9 over three slides, 9A to 9C (2026-10-14): ten numbered figures on twelve.
     ws, deck = _collab(tmp_path)

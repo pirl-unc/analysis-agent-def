@@ -11,12 +11,12 @@ text is under this agent's own `output/`.
 
 A pass writes its text to `<written>/<audit_type>/<subject_id>.yaml`, which records the
 project, the `audit_id` and the `evaluated_at` it was written from. A result is due when
-there is no such file, when its own `evaluated_at` is newer than the one recorded there,
+there is no such file, when its own `evaluated_at` differs from the one recorded there,
 or when the file carries no passage for the reader who is shown no identifiers
 (`for_readers`), which every written file holds: a file written before that passage was
 asked for is due again, so the next pass fills it rather than leaving it missing for
-ever. A result under a hidden folder is a copy of an audit tree rather than the project's
-own, so it is passed over.
+ever. A result under a hidden folder or a `scratch/` folder is a copy of an audit tree
+rather than the project's own, so it is passed over.
 
 No pass keeps a timestamp of its own. A run that stops halfway leaves the results it
 reached not due and the rest due, so the next run continues rather than starting again,
@@ -52,17 +52,18 @@ def written_for(written_root: pathlib.Path, result: dict) -> pathlib.Path:
 
 
 def hidden(root: pathlib.Path, path: pathlib.Path) -> bool:
-    """Whether the result sits under a hidden folder, which is a copy and not the project.
+    """Whether the result sits where a copy sits, under a hidden or a `scratch/` folder.
 
-    A project keeps superseded trees under `.trash/`, and a copy of an audit tree holds
-    results with the same subject ids as the live one, so a pass that wrote them up would
-    report them due for ever against text written from the live result.
+    A project keeps superseded trees under `.trash/`, an agent keeps temporary copies under
+    `scratch/` (`GEN-T01`), and a copy of an audit tree holds results with the same subject
+    ids as the live one, so a pass that wrote them up would report them due for ever
+    against text written from the live result.
     """
     try:
         parts = path.resolve().relative_to(pathlib.Path(root).resolve()).parts
     except ValueError:
         parts = path.parts
-    return any(part.startswith(".") for part in parts[:-1])
+    return any(part.startswith(".") or part == "scratch" for part in parts[:-1])
 
 
 def rows(roots, written_root: pathlib.Path, every: bool = False):

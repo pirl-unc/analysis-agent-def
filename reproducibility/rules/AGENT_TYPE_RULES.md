@@ -53,9 +53,10 @@ instructions and get these outputs? Three parts, in this order.
 * REP-Q12: You are the only auditor that reruns the scripts.
 * REP-Q13: Never run a script against production: not with production artifacts
   as inputs, not with production directories as outputs.
-* REP-Q14: The clone at `/rerun` holds the repository at its commit (scripts,
-  manifests, READMEs, docs, the lock, the data link) and the
-  outputs of this clone's own earlier reruns, never production's.
+* REP-Q14: The clone at `/rerun` holds what the repository tracks at its commit
+  (scripts, docs, claims, the lock under `meta_data/`) and, ignored by Git, the
+  manifests, READMEs, characterization tables and outputs of this clone's own
+  earlier reruns, never production's.
 * REP-Q15: `run_chain.sh` there reruns only the steps that are not current in
   the clone, so an unchanged step is not rerun and the comparison of its
   outputs is the earlier rerun's.
