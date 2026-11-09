@@ -1,0 +1,329 @@
+# The analysis domain's questions and their decisions: the one place a decision about how
+# this domain's work is done is recorded. Decisions about the general machinery every
+# domain reads stay in the Meta-Agent's own `QUESTIONS.yaml`, in the repository every
+# machine clones (`MQ124`).
+#
+# A record moves here when another domain would answer the same question differently, and
+# stays there when another domain would want the same answer (the user, 2026-11-09). So
+# the pipeline this domain runs, the reference store it reads, its own projects and the
+# agent types only it has are here, and what an audit status means, what a rerun's clone
+# holds and how a claim is checked are not.
+#
+# The records below came from the Meta-Agent's file, each whole and with its text
+# untouched, numbered in this domain's own series and carrying `was:`, the number it had
+# there, so that a citation written before the move still finds it. A decided record is
+# never rewritten: a reversal is a new record naming the one it supersedes.
+
+questions:
+- id: AQ1
+  was: MQ17
+  question: What does the gamer become in the new tree?
+  state: on_hold
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The user set the gamer aside for now. It has no entry in the Brudno project's
+    agent_registry.yaml, and its folder in the Brudno copy is left as it is. Ask
+    again when the user brings it up.
+- id: AQ2
+  was: MQ18
+  question: Should the RAFT assistant be split?
+  state: decided
+  decision: >-
+    Yes. Designing a project's runs stays a worker inside each analysis project that
+    uses RAFT. Developing the workflow code (the lab's canine LENS and the other
+    Nextflow modules in the workflows release) becomes the worker of a project of its
+    own, whose releases the analysis projects pin. Reference builds go with that
+    development project.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Why: the two jobs fall on opposite sides of MQ3. Developing shared code is not
+    something an agent does from inside an analysis project, and the Meta-Agent may
+    not take LENS changes into shared code itself, because RAFT and LENS are a
+    specialist's field (META-N07). A project of its own makes that code its own
+    project code, released and pinned as the workflows release already is. The user
+    added that the developer also develops modules that are not LENS, so the names
+    of the two agents and of the project are open (MQ19).
+- id: AQ3
+  was: MQ19
+  question: What are the two agents split from the RAFT assistant called?
+  state: decided
+  decision: >-
+    The RAFT module developer (the development project's worker: LENS, the other
+    Nextflow modules, lenstools, the workflow configs, and reference builds) and the
+    RAFT run designer (the worker inside each analysis project that uses RAFT). Their
+    type folders are shared_resources/raft_module_developer/ and
+    shared_resources/raft_run_designer/.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The development project's own name was not settled with them; proposed, not
+    confirmed: `workflows`, after the release it produces
+    (shared_resources/all/workflows).
+- id: AQ4
+  was: MQ25
+  question: When does the older Brudno project retire, and what happens to it until then?
+  state: decided
+  decision: >-
+    It is frozen now: nothing writes into its folder, which stays as it is as a fallback,
+    and its work runs only in the one-folder-per-agent layout. It is archived, not
+    deleted, together with the rest of the older layout once Hess, Dotti and Binder have
+    moved, and a clean audit round on the new layout's Brudno is the gate before that.
+  decided_by: the user
+  date: 2026-10-29
+  note: >-
+    The user asked whether to wait for the other projects; the reader session Bill
+    recommended waiting but freezing now, because the older Brudno was still fully live
+    in the job system and its repository had been written after the work moved. Archive
+    rather than delete was recommended because the copy's history was rewritten when it
+    was built, so the older repository holds the commits 277 audit records name, and the
+    transcripts are kept by rule; the user has not yet answered that point, so the
+    archive's form is recorded as recommended, not decided. The freeze is a job-system
+    change (frozen_projects; Bill's clone, 33a4353), queued for the primary.
+- id: AQ5
+  was: MQ27
+  question: >-
+    Now that the Binder project is copied into the one-folder-per-agent layout, what
+    happens to the older Binder, and which agents do the names binder and binder-analyst
+    reach?
+  state: decided
+  decision: >-
+    The older Binder is frozen, as the older Brudno was (MQ25): nothing writes into its
+    folder, which stays as it is as a fallback, and its work runs only in the copy. The
+    names move to the copy's agents: binder-analyst and binder-pm, and binder-rationale,
+    binder-stats, binder-transform, binder-figure, binder-repro, binder-context and
+    binder-presenter by the job system's naming (MQ24); the older Binder's analysis
+    agent is reached by its long name until it is archived.
+  decided_by: the user
+  date: 2026-10-29
+  note: >-
+    The reader session Bill recommended it: the older Binder's agents had committed
+    nothing since 2026-10-23, and while the name binder still started its analysis agent,
+    anything written there would not reach the copy. The change is location content only
+    (site.yaml: the copy under layout_projects, the older project under frozen_projects,
+    the aliases binder and binder-analyst removed), drafted with the login-node shortcuts
+    in Bill's workspace and queued for the primary. The copy's registry says job_system:
+    false until that release is in, because the release now running refuses to load at
+    all while an alias gives a registry agent's name to another agent.
+- id: AQ6
+  was: MQ28
+  question: Which agents does the Binder project have, given that it is not a typical bioinformatic analysis?
+  state: decided
+  decision: >-
+    The six it has used: its manager, its analysis agent, and the rationale, statistics,
+    transformation and reproducibility audits, which have audited its work. The figure
+    audit, the Scientific Context Review and the presenter join its agent_registry.yaml
+    when the project has a figure, claims to set against the literature, or a deck.
+    What checking its modelling steps need is left open.
+  decided_by: the user
+  date: 2026-10-29
+  ask_after: >-
+    The Binder modelling decisions (its QUESTIONS.md Q3 to Q10 and Q14 to Q20) are
+    taken, which say what a model-evaluation audit would check; and MQ12, what kinds
+    of agent there are.
+  note: >-
+    The reader session Bill had copied the Brudno copy's nine agents into Binder's
+    registry for uniformity; the user pointed out the project is not a typical analysis
+    and its agents' needs are not made yet. The four audits were built for single-cell
+    bioinformatics and check nothing specific to holding out whole targets, leakage
+    between training and evaluation, calibration, censored affinities or the selection
+    of tested designs; and nothing covers curating facts from papers or retrieving
+    external records. The open part is recorded here rather than as a separate question
+    so that it is asked when its inputs exist.
+- id: AQ7
+  was: MQ29
+  question: Where does the Hess project's RAFT run directory live when Hess moves into the one-folder-per-agent layout?
+  state: decided
+  decision: >-
+    It stays where it is, in the older project's raft/ folder, and the new Hess project's
+    agent_registry.yaml binds it in at the paths the analysis already uses. Nothing is
+    copied or moved. Moving it waits until the RAFT assistant (or the RAFT run designer)
+    has said how a run directory can move and still resume.
+  decided_by: the user
+  date: 2026-10-29
+  ask_after: The RAFT assistant or run designer has answered how lens_01 can move and still resume.
+  note: >-
+    raft/lens_01 is 183 GB of the project's 190 GB. Its .raft.cfg names the older
+    project's host path nine times, a resume plan (workspace/pipeline/lens_01_resume_v0.1.6.md)
+    names it too, and Nextflow's resume rests on absolute paths, so a moved run may not
+    resume; whether and how is RAFT's field (META-N07), not the Meta-Agent's. Copying
+    was not weighed: it doubles the storage and gains nothing over leaving it. The
+    freeze of the older project stops agents writing into it; the user's own RAFT driver
+    on the host is not an agent.
+- id: AQ8
+  was: MQ30
+  question: How is the RAFT run designer built for the Hess move?
+  state: decided
+  decision: >-
+    Properly, now: shared_resources/raft_run_designer/ gets the run designer's half of
+    the RAFT assistant's rules and the tools that serve any project; Hess's folder for it
+    gets the RAFT assistant's Hess document, its Hess-specific tools, and the project's
+    pipeline reference and recipes as its output. The RAFT assistant stays as it is,
+    a copy rather than a move as for the auditors (D-366), and keeps serving Dotti and
+    the LENS development until each moves.
+  decided_by: the user
+  date: 2026-10-29
+  note: >-
+    The alternative, listing today's RAFT assistant in Hess's registry unchanged and
+    splitting later, would have put rules for LENS development and reference builds
+    inside an analysis project, which MQ18 rules out, and left the split still to do.
+- id: AQ9
+  was: MQ37
+  question: Does the Figure Fidelity Audit's library adopt the contract's 0.1.61 catalog, with the Dotti
+    figures re-audited for the two checks it adds, and read a TSV source?
+  state: decided
+  decision: 'The catalog is adopted and no figure is re-audited for it, decided by this agent on
+    2026-11-02 and open to the user to reverse. The library takes the three entries the contract''s
+    catalog has carried since 0.1.61, which every project pins past: the numbers a picture prints, each
+    mark''s colour against the scale declared for it, and the bands of a flow diagram. A panel with no
+    mark of an entry''s kind and none declared is NOT_APPLICABLE for those three and for points and
+    distributions, where the rules had the weaker NOT_RUN that says the auditor could not look. No
+    re-audit is ordered: the adoption changes no judgment of any figure, and each project''s figures
+    take the new shape when its own manager next commissions a figure round, which is that manager''s
+    to weigh. Reading a TSV source (`fig_read_source()`) is not part of this and stays open as its own
+    request in the figure auditor''s outbox.'
+  decided_by: the Meta-Agent
+  date: '2026-11-02'
+  note: 'What prompted it: the figure auditor''s item of 2026-10-28, forwarded by the Dotti manager on
+    2026-11-02 asking for an answer before that project''s figure round. The round ran first, in the
+    chain its manager queued that morning, so the cost is now measured rather than estimated: of the
+    121 checks it recorded, 24 are NOT_RUN with the cause that nothing could be measured, and every one
+    of their observations says the panel draws no mark of that kind. Those 24 are written up for a
+    reader as checks nobody could run, which is what the weaker status says and not what happened.
+    Across the three projects with figure results the same class was 87 of 106 on 2026-10-30. What the
+    adoption does not do is check the numbers a picture prints or its colours anywhere: those entries
+    are asked of a figure only when its auditor next runs, and nothing in a stored result becomes
+    invalid, which 46 stored figure results were validated to show.'
+- id: AQ10
+  was: MQ48
+  question: Does the gamer agent stand outside the projects, or serve one?
+  state: decided
+  decision: 'It serves one project, from its own folder in that project: analyses/Brudno_InVivoCART_2026/gamer,
+    with a registry row that reads the project and writes only that folder, and its Claude home at system/homes/gamer_Brudno_InVivoCART_2026.
+    It is started when it is wanted rather than kept running. The folder it had outside the tree is left
+    for the user to remove.'
+  decided_by: the user
+  date: '2026-10-30'
+  note: 'The user''s words: the gamer should serve a specific project, and moving it to one of the analyses
+    and starting it when needed is enough. It had not run since 2026-10-08. The project already tracked
+    its question bank and its built games under gamer/output/, so its rules now name output/bank/<topic>.yaml,
+    output/bank/general/<topic>.yaml and output/games/<topic>.html (GAM-M01, GAM-M02) instead of bank/<project>/
+    and games/<project>/; the duplicate copies are in gamer/.trash/. Its own history stays with the folder
+    outside the tree, which is the only thing the move does not carry. The job system has no entry for
+    it, so an unattended session of it needs one and a release first; a start from the login node needs
+    neither.'
+- id: AQ11
+  was: MQ69
+  question: May the Brudno project's transformation auditor read the raw dataset?
+  state: decided
+  decision: 'Yes, read-only, decided by the user on 2026-11-02. The auditor''s entry in that project''s meta_data/agent_registry.yaml
+    carries the row {at: "{data}", from: "{data}", mode: ro}, which resolves to /proj/bgvincentlab/datasets/Brudno_InVivoCART_2026
+    at its own path, in its own sessions and in the jobs it submits, and is the row the same evaluator in the
+    Dotti project already had. No other agent of the Brudno project changed, and no other project changed. The
+    file is committed by the launcher at the next start of any agent of that project.'
+  decided_by: the user
+  date: '2026-11-02'
+  note: 'What prompted it: the inputs check of the all-cells count object reads the raw data, and with no dataset
+    bound that result and the four claims that cite it read as never run, which is five of the seven rows the
+    first held-out Loki round needs for its stale baseline. The auditor raised it on 2026-10-30 ("batch jobs do
+    not bind the dataset directory"), its manager forwarded it the same day and again on 2026-11-02 with the measurement.
+    A bind of raw data is a change the architecture specification has this agent propose rather than make (META-X01),
+    so it was put to the user alone, with the row and the one agent it is added to. Consequences: those five rows
+    need one more dispatch of that auditor, which is its manager''s. What does not change: no other evaluator
+    of the Brudno project gained raw-data access, and whether the three other evaluators that have it in the Dotti
+    project should have it here was not asked and stays unasked.'
+- id: AQ12
+  was: MQ91
+  question: Does the lab reference store go under Git?
+  state: decided
+  decision: >-
+    No. `/proj/bgvincentlab/references` stays out of Git: no repository at that path, and
+    no reference build tracked anywhere.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: moving the two genome reference builders out of
+    `analysis_agent_def/tools/` found that the store's own code is tracked by nothing.
+    `bin/build_index.py` and `bin/test_build_index.py` exist only at that path, in no
+    repository under `agent_work/` or the archive and in no mirror, and that generator is
+    what enforces the store's convention: it validates every `BUILD.yaml` field, refuses
+    an absolute or escaping symlink, refuses a kind that is not on the list, and writes
+    `index.tsv`, which the README says is generated and never edited. What the decision
+    leaves standing: a filesystem loss takes the enforcement with it, and nothing can
+    then say what it used to do. What it does not decide: whether the generator's source
+    is tracked somewhere else, with that path holding the copy the user runs, which is
+    how every other tool in this system is kept and needs no repository at the store.
+- id: AQ13
+  was: MQ92
+  question: >-
+    Where is the reference index generator's source kept, now that its store stays out of
+    Git?
+  state: decided
+  decision: >-
+    In the RAFT Assistant's own folder: `analysis_agent_def/raft_assistant/tools/build_index.py`
+    and `.../tests/test_build_index.py`. `/proj/bgvincentlab/references/bin/` keeps the
+    copies that run, and a change is made in the repository, committed, and then copied
+    there. The generator's two copies are kept byte-identical so `diff` reports drift; the
+    self-test's differ in the line that finds the generator, because the two layouts put it
+    in different places. The history before the first tracked commit is not carried over.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: the store staying out of Git (`MQ91`) left that generator as the only
+    copy of itself anywhere, with no older version and nothing off this machine, while it is
+    what enforces every rule the store's README states. The user asked for the source to be
+    tracked and said the earlier history need not be preserved. Why that agent: the store's
+    README names it as what writes the store, its own rule on writing a `BUILD.yaml` and
+    regenerating the index covers the work, and its `tools/` already holds the two importers
+    and the two genome builders of that store. Consequences: two copies of one file, which
+    the byte-identical rule and `diff` make visible rather than silent, and a sentence in the
+    store's own README stating the arrangement, which this session's permission classifier
+    refused to write and which is on the worklist with its text.
+- id: AQ14
+  was: MQ93
+  question: >-
+    Can the two LENS run directories move out of the frozen older layout into the folder
+    the contract names for a project's pipeline?
+  state: open
+  decision: ''
+  ask_after: the RAFT assistant has said what a run resolves by absolute path, which is `MQ29`'s trigger
+  note: >-
+    What prompted it: the user asked, while deciding whether the frozen older layout can be
+    deleted. What the look found, which narrows the question `MQ29` left open: a run resolves
+    nothing through the host layout. Both runs' `.raft.cfg` name their own folders at the path
+    the project had before it moved, and each project's registry binds the frozen folder at
+    exactly that path, so the run reads its own config correctly wherever the folder sits. A
+    move is therefore a rename plus a change of one `from` path in two registries, and the
+    `at` paths stay as they are. Both folders are on one filesystem, so the rename is instant
+    and needs no second copy of the 211 GB. What is not settled is what else a run resolves by
+    absolute path inside its work directories and its Nextflow cache, which decides whether a
+    resume still works and which is the RAFT assistant's to answer. The destination the
+    contract already names is `analyses/<project>/raft/output`, which neither project has yet
+    and which no agent in either registry is declared to own, so the move also needs that
+    owner decided.
+  replaces: ''
+- id: AQ15
+  was: MQ94
+  question: What keeps a workflow release, and what does not?
+  state: decided
+  decision: >-
+    Only use keeps one: a project's lock pinning it, a run's own `.raft.cfg` naming it, or
+    a default in live code or a test that reads it. A release named only in a document is
+    not kept, because a document is a record of what was read at the time rather than a
+    claim on the bytes.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: the user asked for the unused releases to go, and the measurement of
+    the ten releases showed four kinds of reference. Six are used under this rule:
+    `v0.1.9` by the Dotti lock and that project's run, `v0.1.1`, `v0.1.3` and `v0.1.6` by
+    the three Hess runs' own configuration, and `v0.1.4` and `v0.1.7` by the RAFT
+    assistant's and the run designer's tests, which run the release's own Nextflow and
+    Python from `env/venv/bin`. Four are not: `v0.1.0`, `v0.1.2`, `v0.1.5` and `v0.1.8`,
+    7.6 GB of the 20.6 GB, of which `v0.1.8` is named by nothing at all and the other
+    three only in the RAFT assistant's project documents. What this leaves to fix:
+    `tools/pins.py` counts the contract, the images and the frozen tool store and does not
+    count this resource at all, so the question needed a measurement by hand; and the Hess
+    project's lock records no workflows version while its live run reads `v0.1.6`, so that
+    analysis depends on a release its lock does not name.
