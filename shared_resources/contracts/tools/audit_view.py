@@ -122,6 +122,11 @@ superseded_claims = []
 # Check ids the project disposed of: a WARN the user accepted rather than acted on
 # (audit_contract.md, "The project's dispositions"). Named for the same reason.
 disposed_checks = []
+# {path: what went wrong} for every file this view could not read. A result, a manifest
+# or a claims file that will not parse used to be skipped in silence, so the subject it
+# records read as one no auditor had reached, which is the one reading that asks for
+# nothing. Keyed by path, so a second pass over the same project records it once.
+unreadable = {}
 TYPES = ["rationale", "reproducibility", "transformation", "statistics", "figure"]
 
 
@@ -132,7 +137,10 @@ def minimum_components(schema_path=None):
     schema_path = Path(schema_path or Path(__file__).resolve().parents[1] / "schemas" / "audit-result.schema.yaml")
     try:
         schema = yaml.safe_load(schema_path.read_text()) or {}
-    except (OSError, yaml.YAMLError):
+    except (OSError, yaml.YAMLError) as e:
+        # With no schema every result passes the components check, so say which file
+        # was not read rather than reporting a project as recording what it must.
+        unreadable[str(schema_path)] = f"result schema: {type(e).__name__}: {e}"
         return {}
     out = {}
     for rule in schema.get("allOf") or []:
@@ -159,7 +167,8 @@ def current_subjects(ws):
         for mf in sorted((ws / sub).glob("*/manifest.yaml")):
             try:
                 m = yaml.safe_load(mf.read_text()) or {}
-            except yaml.YAMLError:
+            except yaml.YAMLError as e:
+                unreadable[str(mf)] = f"manifest: {type(e).__name__}: {e}"
                 continue
             sid = m.get("artifact_id") or m.get("figure_id") or mf.parent.name.split("_")[0]
             outs = [m["output"]] if isinstance(m.get("output"), dict) else (m.get("outputs") or [])
@@ -203,7 +212,8 @@ def load_results(ws):
         blocks = ((yaml.safe_load(claims_file.read_text()) or {}).get("claims") or []) if claims_file.exists() else []
         claims_now = {c.get("claim_id"): claim_block_sha256(c) for c in blocks}
         claims_state = {c.get("claim_id"): (c.get("status") or "stated") for c in blocks}
-    except yaml.YAMLError:
+    except yaml.YAMLError as e:
+        unreadable[str(claims_file)] = f"claims: {type(e).__name__}: {e}"
         claims_now = {}
         claims_state = {}
     out = {t: {} for t in TYPES}
@@ -216,7 +226,8 @@ def load_results(ws):
                        for r in d.glob("*/audit.yaml")):
         try:
             doc = yaml.safe_load(path.read_text()) or {}
-        except yaml.YAMLError:
+        except yaml.YAMLError as e:
+            unreadable[str(path)] = f"result: {type(e).__name__}: {e}"
             continue
         t = doc.get("audit_type")
         if t in out:
@@ -404,9 +415,12 @@ def main():
         print(yaml.safe_dump({"claims": crows, "subjects": srows,
                               "accepted_checks": sorted(set(disposed_checks)),
                               "closed_checks": sorted(set(closed_checks)),
-                              "superseded_claims": sorted(set(superseded_claims))},
+                              "superseded_claims": sorted(set(superseded_claims)),
+                              # The files this view could not read, so a tool that counts
+                              # open work knows the rows rest on less than the project holds.
+                              "unreadable": dict(sorted(unreadable.items()))},
                              sort_keys=False))
-        return 0
+        return 2 if unreadable else 0
     head = (f"{'claim':<6} {'imp':<11} {'kind':<12} " + " ".join(f"{t[:9]:<9}" for t in TYPES)
             + " overall      unchk evidence")
     print(head)
@@ -439,6 +453,15 @@ def main():
     if disposed_checks:
         print(f"accepted: {len(set(disposed_checks))} finding(s) the project has decided to "
               f"accept (dispositions.yaml): " + ", ".join(sorted(set(disposed_checks))))
+    if unreadable:
+        # Last, and with a non-zero status, because every row above was built without
+        # these files: a subject whose result will not parse reads in the grid exactly
+        # like one no auditor has reached.
+        print(f"\nunreadable: {len(unreadable)} file(s) this view could not read, so nothing "
+              f"they record is in the rows above:")
+        for path, why in sorted(unreadable.items()):
+            print(f"  {path}: {why}")
+        return 2
     return 0
 
 

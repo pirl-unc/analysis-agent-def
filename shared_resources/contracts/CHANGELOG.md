@@ -205,6 +205,8 @@ below shipped in 0.1.53 unannounced (D-192).
   tools already work this way; until this ships, the schema and the prose describe a lock that no
   project has (the user, 2026-11-04, MQ95 in `meta/QUESTIONS.yaml`).
 
+- **A file the audit view cannot read is named rather than skipped** (`tools/audit_view.py`, `contract/audit_contract.md`, "The audit view"; `tests/test_audit_view_unreadable.py`), committed on 2026-11-09 and shipping at the next release. A result, a manifest or `claims.yaml` that would not parse was dropped in silence, and so was a result schema that could not be read, which left every result passing the check on the identity components it must record. A subject whose result will not parse then reads in the grid exactly like one no auditor has reached, and that is the reading that asks for nothing: the view is what a manager and the user read to know what is owed. Each such file is now recorded with what went wrong, printed last in the text output, carried under `unreadable` in `--yaml`, and the exit status is 2. An empty result file is not one of them: it is valid YAML that records no status, which is a result still being written. The same conflation was found and fixed in the Meta-Agent's generated state on the same day, where a readable result with no status was counted as unreadable. Four cases cover it and the suite's 125 pass.
+
 ## 0.1.67
 
 - **A result whose must-run check could not be run is NOT_RUN, not PASS** (`contract/audit_contract.md`,
