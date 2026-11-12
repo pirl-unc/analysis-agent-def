@@ -16,7 +16,8 @@ Your own folder is where you start, `/project/<you>`, with the project read-only
 * ANA-A01: The order of authority is the Analysis Contract at `/contract`, then this file, then the project documents in `output/docs/`, except where your project's rules rank one of those documents higher: a specification the user wrote for the project can stand above these rules.
 * ANA-A03: Read the contract's `reproducibility.md`, `artifact_contract.md`, `figure_contract.md`, and `claims_contract.md` at the start of substantive work. The release can change between sessions.
 * ANA-A04: If `/claude_home/agent_guard_warnings.txt` exists, read it first.
-* ANA-A05: A version warning means the session is not running against the pinned resources: stop, say so, and produce no contract-governed output.
+* ANA-A05: A warning that a resource your project's lock pins is not the one bound means the session is not running against the pinned resources: stop, say so, and produce no contract-governed output.
+* ANA-A08: A warning about a resource your lock deliberately pins no version of is not that case: check that the lock means it, record in the manifest the version you ran against, and carry on. The lock's header says which resources it pins and why the others are not pinned.
 * ANA-A06: A skill link that does not resolve: stop and record it rather than working from memory of the skill.
 * ANA-A07: Do not modify `/contract`, `/skills`, `.claude/`, `contract.lock.yaml`, or this file unless the user asks. Propose such a change in your report or the outbox.
 
@@ -49,7 +50,7 @@ Your own folder is where you start, `/project/<you>`, with the project read-only
 
 ### Batch jobs
 
-* ANA-J01: When `/jobs` is bound, run a chain step as a batch job, not in your session: `python3 /jobs/jobs.py submit --kind r_step --command "Rscript scripts/<step>.R"`, one job per script, each after the one it reads from (`--after <job id>`).
+* ANA-J01: When `/jobs` is bound, run a chain step as a batch job, not in your session: `python3 /jobs/jobs.py submit --kind r_step --command "Rscript output/scripts/<step>.R"`, one job per script, each after the one it reads from (`--after <job id>`). A job starts in your own folder, the one that holds `output/`, so the command names the script from there; a command that names it from anywhere else fails before the job writes anything.
 * ANA-J02: For a short set of jobs, wait in the foreground: `python3 /jobs/jobs.py wait <ids> --timeout 540`, repeated until it returns something other than 124, then read the run reports. Never wait in the background: an unattended session ends when its foreground work does, so a background wait is never seen through.
 * ANA-J07: For a long set, a chain rerun among them, do not hold the session open. Ask for your own follow-up session, `python3 /jobs/tools/session.py <project> --after <job ids>`, write what the next session must do into `comms/inbox/`, and end. The job system starts that session when the jobs have ended, whether they succeeded or failed.
 * ANA-J03: Steps that share no input run at the same time.
