@@ -153,3 +153,25 @@ def test_correspondence_is_attributed_the_same_way(tmp_path):
     sources_file(ws, mail, [{"path": "Hess_email_20261006.pdf", "sha256": "a" * 64}],
                  kind="received")
     assert declared_inputs.problems(ws) == []
+
+
+def test_a_relative_location_is_resolved_against_the_workspace(tmp_path, monkeypatch):
+    # A project reaches another project's store by the workspace's own name for it, a
+    # link in the workspace, never by a host path. Resolved against the process working
+    # directory, every input attributed that way read as unattributed from anywhere but
+    # the workspace: 41 of them in one project (the Hess analysis agent, 2026-10-21).
+    ws = workspace(tmp_path)
+    store = tmp_path / "archive" / "Hess_LINE1_2026"
+    (store / "calls").mkdir(parents=True)
+    (store / "calls" / "variants.vcf.gz").write_text("x")
+    (ws / "prior_line1_archive").symlink_to(store)
+    artifact(ws, "A02_variants", [{"path": "../../prior_line1_archive/calls/variants.vcf.gz",
+                                   "sha256": "d" * 64}])
+    sources_file(ws, "prior_line1_archive", [{"path": "calls/variants.vcf.gz",
+                                              "sha256": "d" * 64}])
+    monkeypatch.chdir(ws)
+    assert declared_inputs.problems(ws) == []
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    assert declared_inputs.problems(ws) == []

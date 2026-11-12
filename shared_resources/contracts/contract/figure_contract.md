@@ -8,14 +8,21 @@ Preferred structure:
 workspace/figures/<figure_id>_<short_name>/
 ├── README.md
 ├── manifest.yaml
-├── figure.png
-├── figure.pdf                 # optional
+├── <figure_id>_<short_name>.png
+├── <figure_id>_<short_name>.pdf   # optional
 └── characterization/
     ├── summary.tsv
     └── ...                    # simple plots/tables describing figure input
 ```
 
 A plotting script normally lives in `workspace/scripts/` and is referenced from the manifest.
+
+**The rendered image is named for the figure, and the manifest's `outputs` records that
+name.** Every figure wrote `figure.png` until 2026-10-23, so figures downloaded into one
+folder overwrote each other (the user, that date). The directory already carries the id
+and the short name, so the same stem names the image, and nothing reads the file by a
+fixed name: an audit, a deck and any other reader take the path from `outputs`. A project
+that still writes `figure.png` records that path and is read the same way.
 
 **The manifest's `name` is the words everything calls this figure by.** A reply, a
 legend, a slide, a chart's panel and an audit result all take their words from it, so

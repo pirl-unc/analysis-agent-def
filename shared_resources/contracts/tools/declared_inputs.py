@@ -55,7 +55,15 @@ def sources(workspace):
             raw, digest = str(f.get("path") or ""), str(f.get("sha256") or "")
             if not raw or not digest:
                 continue
-            here = Path(raw) if raw.startswith("/") else Path(location) / raw
+            # A relative location is the workspace's own name for the place, which is how
+            # a project is required to reach one (a host path moves and is refused), so it
+            # is resolved against the workspace. Resolving it against the process working
+            # directory made every attributed input read as unattributed unless the
+            # validator happened to be run from the workspace, while the other side of the
+            # comparison resolves against the workspace it is given (the Hess analysis
+            # agent, 2026-10-21). An absolute location is unchanged: pathlib takes the
+            # absolute part.
+            here = Path(raw) if raw.startswith("/") else Path(workspace) / location / raw
             listed[str(here.resolve())] = digest
     return listed
 

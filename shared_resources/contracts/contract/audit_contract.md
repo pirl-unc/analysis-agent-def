@@ -308,7 +308,7 @@ A descriptive claim gets `numbers`, `evidence` and, when it compares or states a
 
 | entry | the question |
 |---|---|
-| `inputs` | `figure.png` matches the manifest's output checksum and every cited source artifact matches its recorded checksum (a mismatch stops the audit of the figure) |
+| `inputs` | the rendered image the manifest's `outputs` names matches its recorded checksum and every cited source artifact matches its recorded checksum (a mismatch stops the audit of the figure) |
 | `axes-<panel>` | the panel's axis labels, units, scale (linear or log) and range are as declared, and the calibration from the read ticks and the measured gridlines fits one axis |
 | `groups-<panel>` | legend entries, facet labels and their order are the declared ones |
 | `points-<panel>` | the extreme points of the panel and any labelled ones sit where the data put them, within 3 px |

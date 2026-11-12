@@ -57,5 +57,40 @@ expect(result_with("F21").overall() == "NOT_RUN", "a result with no check at all
 expect(result_with("F21", ("axes", "B", "PASS"), ("words", None, "PASS")).overall() == "PASS",
        "a figure whose must-run entries passed is PASS")
 
+
+
+# The rendered image is read by the name its manifest records. A project whose figures
+# each carry a unique file name has no figure.png, and the inputs check then read a
+# missing file for every one of them (the Hess analysis agent through its manager,
+# 2026-10-30).
+import hashlib  # noqa: E402
+import tempfile  # noqa: E402
+
+
+def inputs_on(tmp, png_name):
+    """A Result over one figure directory holding `png_name` and nothing else."""
+    image = Path(tmp) / png_name
+    image.write_bytes(b"a picture")
+    digest = hashlib.sha256(image.read_bytes()).hexdigest()
+    r = object.__new__(fr.Result)
+    r.figure_id = "F003"
+    r.figure_dir = Path(tmp)
+    r.png_name = png_name
+    r.manifest = {"sources": []}
+    r.doc = {"checks": [], "subjects": [{"sha256": digest}]}
+    return r
+
+
+with tempfile.TemporaryDirectory() as td:
+    r = inputs_on(td, "F003_candidates_by_arm_clone.png")
+    ok = r.check_inputs()
+    expect(ok, "an image named for its figure is found and hashed, not reported missing")
+    expect("F003_candidates_by_arm_clone.png" in r.doc["checks"][0]["observed"],
+           "and the check names the file it read")
+
+with tempfile.TemporaryDirectory() as td:
+    r = inputs_on(td, "figure.png")
+    expect(r.check_inputs(), "a project that still writes figure.png is unaffected")
+
 print(f"{failed} expectation(s) failed")
 sys.exit(1 if failed else 0)

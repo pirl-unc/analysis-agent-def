@@ -537,6 +537,13 @@ class Result:
         png = next((o for o in outputs if str(o.get("path", "")).endswith(".png")), outputs[0] if outputs else {})
         self.manifest = manifest
         self.figure_dir = fig_dir
+        # The rendered image by the name the manifest records, not a fixed one. A project
+        # whose figures each carry a unique file name, so that several downloaded into one
+        # folder do not overwrite each other, has no figure.png at all, and the inputs
+        # check then read a missing file for every figure (the user, 2026-10-23; the Hess
+        # analysis agent through its manager, 2026-10-30). A manifest with no PNG output
+        # keeps the old name, so a project that still writes it is unaffected.
+        self.png_name = str(png.get("path") or "figure.png")
         identity = identity_components(fig_dir, self.project_root)
         subject = {"id": figure_id,
                    "path": str(fig_dir.relative_to(self.project_root)),
@@ -618,24 +625,24 @@ class Result:
                 "evaluated_at": doc.get("evaluated_at")}
 
     def verify_png(self):
-        """Compare figure.png's checksum with the manifest's outputs entry.
+        """Compare the rendered image's checksum with the manifest's outputs entry.
         Returns (agree, observed, declared)."""
         declared = self.doc["subjects"][0]["sha256"]
-        observed = sha256_of(self.figure_dir / "figure.png")
+        observed = sha256_of(self.figure_dir / self.png_name)
         return observed == declared, observed, declared
 
     def check_inputs(self, reproduction_steps=()):
-        """The catalog's `inputs` check: figure.png against the manifest's output
+        """The catalog's `inputs` check: the rendered image against the manifest's output
         checksum and every cited source against its recorded one. Records the
         check and returns True when all agree; on a mismatch the check is FAIL,
         cause defect, and the caller writes the result and stops (the audit of
         the figure ends there, audit_contract.md, Figure fidelity `inputs`)."""
-        if (self.figure_dir / "figure.png").exists():
+        if (self.figure_dir / self.png_name).exists():
             ok_png, obs_png, dec_png = self.verify_png()
-            parts = [f"figure.png {obs_png[:12]} vs declared {dec_png[:12]} ({'same' if ok_png else 'DIFFERENT'})"]
+            parts = [f"{self.png_name} {obs_png[:12]} vs declared {dec_png[:12]} ({'same' if ok_png else 'DIFFERENT'})"]
         else:  # a missing picture is a mismatch, recorded as FAIL, not a crash
             ok_png = False
-            parts = [f"figure.png MISSING (declared {str(self.doc['subjects'][0]['sha256'])[:12]})"]
+            parts = [f"{self.png_name} MISSING (declared {str(self.doc['subjects'][0]['sha256'])[:12]})"]
         ok = ok_png
         for s in self.manifest.get("sources") or []:
             path = (self.figure_dir / s["path"]).resolve()
@@ -649,8 +656,8 @@ class Result:
             parts.append(f"{s.get('artifact_id')} {Path(s['path']).name} {obs[:12]} vs declared {str(s.get('sha256'))[:12]} ({'same' if same else 'DIFFERENT'})")
         n = len(self.manifest.get("sources") or [])
         self.check("inputs", status="PASS" if ok else "FAIL", method="direct_calculation",
-                   claim=f"figure.png has the manifest's output checksum and each of the {n} cited source file(s) its recorded checksum",
-                   checked_by="SHA-256 of figure.png and of every manifest `sources` path, against `outputs[].sha256` and `sources[].sha256`; the R helper fig_read_source() refuses a source on a mismatch",
+                   claim=f"{self.png_name} has the manifest's output checksum and each of the {n} cited source file(s) its recorded checksum",
+                   checked_by=f"SHA-256 of {self.png_name} and of every manifest `sources` path, against `outputs[].sha256` and `sources[].sha256`; the R helper fig_read_source() refuses a source on a mismatch",
                    observed=f"{sum(p.endswith('(same)') for p in parts)} of {n + 1} file(s) agree: " + "; ".join(parts),
                    cause=None if ok else "defect",
                    reproduction_steps=list(reproduction_steps))
