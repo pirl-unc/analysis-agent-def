@@ -32,6 +32,7 @@ Your own folder is where you start, `/project/<you>`, with the project read-only
 * ANA-W02: Important work never exists only in chat, shell history, a notebook, or agent state.
 * ANA-W03: A manual step that changes a scientific output becomes code.
 * ANA-W04: Every script runs the four ways the contract requires and grounds its paths on its own location with the `housekeeping` call `reproducibility.md` gives.
+* ANA-W13: Write the shortest code that does the work and stays readable: one library call or one vectorized expression rather than a loop that re-implements it, and no wrapper, option or branch that nothing in the analysis calls.
 * ANA-W06: Artifacts and figures follow the contract's directory shapes, written through `output/scripts/lib/contract.R` (`write_artifact()`, `write_figure()`), which records the image, the checksums, and the declared steps.
 * ANA-W07: Declare every step in that call, so a rerun reproduces the declaration. A step is declared well when a reader could confirm it on the output without the script.
 * ANA-W08: A reused or consequential transformation is an artifact, never plotting code.
@@ -54,6 +55,8 @@ Your own folder is where you start, `/project/<you>`, with the project read-only
 * ANA-J02: For a short set of jobs, wait in the foreground: `python3 /jobs/jobs.py wait <ids> --timeout 540`, repeated until it returns something other than 124, then read the run reports. Never wait in the background: an unattended session ends when its foreground work does, so a background wait is never seen through.
 * ANA-J07: For a long set, a chain rerun among them, do not hold the session open. Ask for your own follow-up session, `python3 /jobs/tools/session.py <project> --after <job ids>`, write what the next session must do into `comms/inbox/`, and end. The job system starts that session when the jobs have ended, whether they succeeded or failed.
 * ANA-J03: Steps that share no input run at the same time.
+* ANA-J08: Run the independent pieces of one step in parallel across the cores its job holds, where the work divides over samples, chromosomes, replicates or permutations, rather than one piece at a time.
+* ANA-J09: Take the number of workers from the allocation the job gives the step, never from a hard-coded count and never from the machine's total core count: a node is shared, and a step that counts the node's cores oversubscribes it.
 * ANA-J05: While a job runs, do not edit the script it runs or an artifact it reads.
 * ANA-J06: The CPUs, memory and time a job gets are set outside this project (`agent_resources/jobs/`); ask for nothing but the kind and the name, except a step's own time limit where your project's rules allow one.
 
