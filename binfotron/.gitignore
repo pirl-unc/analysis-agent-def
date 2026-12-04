@@ -1,0 +1,20 @@
+# The clone of the package: its own Git repository, pushed to GitHub by the user, and
+# never content of this one.
+package/
+# Claude Code runtime state; this agent's home is the machine's (system/homes/binfotron),
+# and its hooks and skill links live in .claude/ here and are tracked.
+claude_home/
+COMMIT_MSG.txt
+DSB_README.md
+# Its channels (inbox, outbox, reader sessions): runtime state, not repository content.
+comms/
+# The draft a reply is checked on (communication-style COM-L18): overwritten, not content.
+.style_draft.md
+# The host-written sentinel that gates agent work, dropped per session.
+.allow_agent_work
+# Files this agent may not delete wait here for the user to empty.
+.trash/
+__pycache__/
+*.pyc
+# Temporary work between sessions (GEN-T01): nothing else reads it.
+scratch/
