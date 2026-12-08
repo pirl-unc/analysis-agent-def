@@ -197,7 +197,7 @@ The first contract release since the repositories were folded: a lock names pinn
   layout page names the folder; `paths.py` takes a lock in it as marking the project root and
   `validate_project.py` takes it as the required lock. A project that has not moved the files is
   unchanged, since both tools accept either place. `PROJECT_RULES.md` stays at the root (the
-  user, 2026-10-31).
+  user, 2026-10-31). With it, `tools/validate_claims.py`'s usage names the project root by its `meta_data/` folder, `tests/test_paths.py` pins that a lock in `meta_data/` marks the project root, and `tests/test_examples.py` pins that `validate_project.py` finds the lock there and still reports it missing when it is in neither place.
 
 - **No project keeps a `CURRENT.md`** (`contract/project_layout.md`, "Project state documents";
   `examples/project_tree.txt`; `README.md`). The state note each project kept, read at the start of a
