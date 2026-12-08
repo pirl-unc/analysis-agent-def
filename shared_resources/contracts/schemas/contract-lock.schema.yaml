@@ -109,8 +109,10 @@ properties:
       The established tools in the shared tool store (agent_resources/tools)
       that this project's canonical scripts run directly, pinned because a
       change in one changes what the scripts produce. Keys are the tool's own
-      lower-case name; each names the version the scripts call and, optionally,
-      the host path of that version directory and of the tool's repository. A
+      lower-case name; each names the version the scripts call. A lock written
+      before versioning.md's resolver may still carry the host path of that
+      version directory and of the tool's repository; a new lock writes neither,
+      and tools/lock_paths.py finds the directory on the machine it runs on. A
       version directory is immutable and holds a BUILD.yaml recording the
       source, the checksum of every file an analysis executes, and the project
       and step that asked for it, so the lock names the directory rather than

@@ -62,9 +62,15 @@ Its `tools` section, present once a canonical script runs an established tool
 from the shared tool store (`agent_resources/tools`), has one entry per tool,
 keyed by the tool's own lower-case name:
 
-- `version`: the version directory the scripts call, for example `v2.27.5`;
-- `path`: where that version directory lives on the host;
-- `repository`: the tool's own recipe repository.
+- `version`: the version directory the scripts call, for example `v2.27.5`.
+
+A lock writes no host path for a tool. The store's location belongs to the machine and
+moves with it, so a script finds the version directory with `tools/lock_paths.py` or
+`tools/lock_paths.R`, which read it in this order: `AGENT_TOOLS`, which the launcher
+and the job system set in every container that binds the store; the machine's
+`system/config.yaml` found above the project folder, whose `root` holds
+`system/tools`, for a run on the host; and the entry's own `path`, which a lock
+written before this rule still carries. A script names no store path of its own.
 
 Each tool in the store is its own versioned resource: `<tool>/repo/` holds its
 build recipes and `<tool>/versions/<version>/` holds a built tree with a
@@ -88,7 +94,6 @@ contains:
 - `name`: the image, for example `agent_r`;
 - `version`: the build the analysis runs in;
 - `file` and `sha256`: the built `.sif` and its checksum;
-- `path`: where the run command finds it;
 - `software_sha256`: the checksum of the image's software record (below), once
   the image writes one.
 
