@@ -97,7 +97,13 @@ elif [ -n "$PREVDIR" ]; then
     CHANGED="$( { diff -rq -x RELEASE_COMMIT -x __pycache__ -x versions -x .pytest_cache "$PREVDIR" "$SOURCE" 2>/dev/null || true; } \
         | sed -n -e "s|^Files $PREVDIR/\(.*\) and .* differ$|\1|p" \
                  -e "s|^Only in $SOURCE[/]*\(.*\): \(.*\)$|\1/\2|p" \
-        | sed 's|^/||')"
+        | sed 's|^/||' \
+        | while read -r f; do
+              # A file Git does not track is never exported, so it is not a change.
+              [ -e "$SOURCE/$f" ] && ! git -C "$TOP" ls-files --error-unmatch -- "$REL/$f" >/dev/null 2>&1 \
+                  && continue
+              echo "$f"
+          done)"
 fi
 if [ -n "$SINCE" ]; then
     # Compiled python and test caches are never named in a changelog entry.

@@ -7,15 +7,6 @@ ship yet is not committed here at all: a release exports the tag's tree, so anyt
 `repo/` goes out whether or not this section says so. That is how the identity change
 below shipped in 0.1.53 unannounced (D-192).
 
-
-- **The release step reads `versions/` inside the contract's own folder** (`tools/release.sh`, `tests/test_release_from_one_folder.sh`), committed on 2026-12-08. Since the contract lost its `repo/` level the step looked for `versions/` one folder above it and refused every release; it now reads either layout and leaves `versions/` out of the comparison with the previous copy on disk.
-
-- **A lock names a pinned tool and the image by version alone, and a resolver finds them** (`contract/versioning.md`, "Project lock"; `schemas/contract-lock.schema.yaml`; `tools/lock_paths.py`, `tools/lock_paths.R`, `tests/test_lock_paths.py`), committed on 2026-12-08 and shipping at the next release. A lock wrote each tool's and the image's host path, which a move of the machine's folders left stale in every project. The resolver reads `AGENT_TOOLS` (set by the launcher and job system 0.2.111 wherever the store is bound), then the machine's `system/config.yaml` above the project, then a lock's own older `path`. Scripts switch to it before any lock drops its paths (the user's decision of 2026-12-08, MQ174 in the Meta-Agent's records).
-
-- **What the Reproducibility Audit's clone holds, and what `clean` covers** (`contract/reproducibility.md`, "The clone"; `contract/audit_contract.md`, "The audit's own setup"), committed on 2026-11-05 and shipping at the next release. The clone was said to hold every manifest, README and characterization table, and `clean` to ask whether the working tree was committed, while the clone resets tracked files and removes untracked ones: a manifest and a README are the rerun's own outputs, gitignored, and none of them comes from production, so the audit was told to carry files it cannot have and to answer for staleness that the comparison with the rerun already answers. The clone now holds what the repository tracks, which is what a rerun cannot reproduce, and `clean` covers tracked files alone and says so. The reproducibility auditor asked for the Meta-Agent's decision on it in its outbox item on the repository no longer holding what the clone contract says it holds, of 2026-11-04, and this is that decision.
-
-- **The release step works on one folder of the repository that holds it**, installed on 2026-11-05 with the fold (`tools/release.sh`, `tests/test_release_from_one_folder.sh`, `.gitignore`). The fold of the nested repositories leaves the contract as a working folder in `analysis_agent_def` rather than a repository of its own (`MQ96`), and the script this replaces exported a whole tag of its own repository, so it would have released nothing from then on. It reads the one folder for every check, tags `contract-vX.Y.Z`, exports `git archive HEAD:<folder>`, takes the list of files changed since the previous release from the previous tag where the repository still has it and from a comparison against the newest released copy where it does not, compares the installed copy with a fresh export instead of a whole-repository diff, runs the test suite with no cache written, and finds the images folder in either domain's shared resources. 20 cases beside it pass.
-
 - **The shared software section and two schemas name libraries that no longer exist** (`contract/shared_software.md`, `schemas/contract-lock.schema.yaml`, `schemas/validation-record.schema.yaml`). The fold retired `agent_analysis_py` and `agent_analysis_sh` and folded `agent_analysis_r` into the analysis domain's definitions, where it cuts no versions and reaches an analysis through the `agent_r` image, which the project's image pin pins with it (`MQ96`, `MQ95`). So the table's `agent_resources/` paths name a folder that is gone, the lock's `software` block names three repositories where nothing is pinned by release any more, and the validation record's `component` enum offers two retired names. What must change: the table states that a shared library is installed into the image and what a script loads, the lock schema drops the `software` block or states that it is empty while no library is released separately, and the enum keeps `agent_analysis_r` alone. No project's lock holds a `software` block, so nothing validates differently today; until it ships, a reader of the contract is told to pin something that cannot be pinned.
 
 - **A disposition accepts a later, different shortfall under the same check** (`contract/audit_contract.md`,
@@ -45,40 +36,6 @@ below shipped in 0.1.53 unannounced (D-192).
   every file that fails belongs beside those schemas, where every agent already binds it.
   Until it ships, the analysis rules name the two validators that exist and the per-manifest
   call (`ANA-W12`).
-- **A project's lock and registry live in its `meta_data/` folder** (`contract/project_layout.md`,
-  "Required project locations"; `examples/project_tree.txt`; `README.md`; `tools/paths.py`;
-  `tools/validate_project.py`). The Meta-Agent wrote files at each project's root, one bind each,
-  and kept `.bak` copies of the lock beside them. The lock and the registry move into one folder
-  that the project's repository tracks, so a change to the lock is a commit and not a copy. The
-  layout page names the folder; `paths.py` takes a lock in it as marking the project root and
-  `validate_project.py` takes it as the required lock. A project that has not moved the files is
-  unchanged, since both tools accept either place. `PROJECT_RULES.md` stays at the root (the
-  user, 2026-10-31).
-- **No project keeps a `CURRENT.md`** (`contract/project_layout.md`, "Project state documents";
-  `examples/project_tree.txt`; `README.md`). The state note each project kept, read at the start of a
-  session and replaced after substantive work, is work on every session for a page nobody reads: the
-  state a reader wants is in the manifests, the audit view and the session's own report, and the
-  decisions are in `DECISIONS.md`. The layout page now lists `ANALYSIS.md`, `DECISIONS.md` and
-  `QUESTIONS.md`, and the analysis agent's type rules no longer ask for the file (the user,
-  2026-10-30).
-
-- **Temporary material goes in the writing agent's `scratch/`, not in a documents folder**
-  (`contract/project_layout.md`, "`workspace/docs/`" and "`<agent>/scratch/`"). One project's
-  documents folder held two handoffs between sessions, three draft replies to a collaborator and a
-  running communications note beside its state documents, which a reader opening that folder cannot
-  tell from current documentation. The layout page now says what does not go there, and gives
-  `scratch/` its own place beside `output/`: ignored by Git, read by nothing else, and free to empty,
-  so nothing a claim, a manifest, a result or a document depends on may live in it. A letter that
-  arrived stays an input recorded in `sources.yaml`, and a draft reply is scratch only until it is
-  sent (the user, 2026-10-30).
-
-- **A project's own rules are one file at its root, not one folder per agent**
-  (`contract/project_layout.md`, "State and control documents"). In one project the nine
-  per-agent rule files held 211 lines, of which six pairs were the same two rules copied six
-  times over, and most of every file was the same paragraph naming which tier it is and who
-  writes it, which the first tier every agent reads already states. `PROJECT_RULES.md` at the
-  project root now holds them, with a heading per agent for what is one agent's, and no agent
-  folder carries a `rules/` directory (the user, 2026-10-30).
 
 - **A deck that was sent has no record of having been sent.** `deck.yaml` says what a
   deck states and which inputs it was built from, and nothing says that this build went to
@@ -91,6 +48,7 @@ below shipped in 0.1.53 unannounced (D-192).
   audit status at that moment. The Dotti project writes the first one on the Meta-Agent's
   item of 2026-10-29, in that shape, so the page follows practice rather than inventing it
   (the user, 2026-10-29).
+
 - **A figure's legend may name no artifact, figure, claim or decision id.** The legend
   lives in the manifest and is rendered unchanged by the figure's README, by a deck's
   text page and by the figure audit, and a deck may not print an id in its text, so an id
@@ -99,6 +57,7 @@ below shipped in 0.1.53 unannounced (D-192).
   refused to build. `figure_contract.md`'s "Panels and the legend" should say it where the
   legend is written, so the fault is caught by the agent writing it rather than by a deck
   build two sessions later (the presenter, 2026-10-29).
+
 - **`deck.yaml` records no checksum for the slide text, so a deck can be a revision
   behind its own words with nothing showing it.** The currency test is the three inputs
   a reader's judgment rests on, which is right (D-188), and `slide_text` names the file
@@ -109,6 +68,7 @@ below shipped in 0.1.53 unannounced (D-192).
   is reported as older than its text, which is not the same as not current: no status,
   claim or figure has changed, and the fix is a rebuild rather than a re-audit. The
   presenter records the checksum from its next session, before the page asks for it.
+
 - **`presentation_provenance.md` names no audience for a figure pack.** The page settles
   `full` and `collaborators`, and the claims validator reads every `deck.yaml` as one of the
   two, so a pack that recorded a `deck.yaml` failed it ("audience is 'figure_pack', not full
@@ -117,6 +77,7 @@ below shipped in 0.1.53 unannounced (D-192).
   this contract, states no claim, reads no audit, and records `pack.yaml`, so a pack is
   declared rather than tolerated. Held for the next release rather than cut alone, since no
   build and no validator waits on it (the presenter's item of 2026-10-23).
+
 - **`step_current.py --all` checksums every declared input, so it takes longer than the
   reader will wait on a project whose inputs are a workflow run.** On the Hess DH82
   project it reads the LENS run's BAMs and indexes, 184 GB in all, and had not finished in
@@ -128,6 +89,7 @@ below shipped in 0.1.53 unannounced (D-192).
   something moved. Held: no result's judgment waits on it, and a manager meanwhile submits
   the reading as a job (the Meta-Agent, from the Hess manager's step-state item of
   2026-10-30).
+
 - **`step_current.py` does not apply the upstream-manifest currency rule 0.1.51 ships
   with.** The rule says a producer rerun that changes only `created_at`, `run_at` or the
   host leaves a consumer current; the tool compares the input's raw SHA-256, so any byte
@@ -138,6 +100,7 @@ below shipped in 0.1.53 unannounced (D-192).
   the way `subject_identity.py` already hashes, which costs 12d a script change and one
   rerun; or the rule's second sentence is withdrawn and a metadata-only rerun of a producer
   makes its consumers stale, costing one unneeded rerun of a cheap step.
+
 - **The audit catalogs are not machine-readable, so every auditor's library keeps its own
   copy of them.** What it cost, measured on 2026-10-27: the rationale catalog gained
   `precision`, `claim-evidence` and `method-status` in 0.1.58, and the first rationale
@@ -151,6 +114,7 @@ below shipped in 0.1.53 unannounced (D-192).
   its rule file (REP-M15, changed on 2026-10-09 to read the contract instead). A catalog
   file the libraries read, with a test that it and `audit_contract.md` agree, would make a
   new entry reach all five auditors at their next start.
+
 - **An audit's identity does not cover the declarations it reads.** A claim's identity
   is now the fields an audit reads rather than the whole block (0.1.58, D-280), and the
   other half is still open: the statistics audit records only each evidence item's data
@@ -177,6 +141,7 @@ below shipped in 0.1.53 unannounced (D-192).
   for a run it commissioned itself (that project's manager, 2026-10-22). It changes the
   input attribution schema, its validator and what every project's `sources.yaml` may say,
   so it waits for a release of its own.
+
 - **A figure's README states why its question was asked** (`contract/figure_contract.md`,
   "Figure README"; `skills/presentation/deck-input-files/SKILL.md`). The README already
   documents the scientific question and the important limitations, and a deck's slide file
@@ -186,6 +151,7 @@ below shipped in 0.1.53 unannounced (D-192).
   already reads the legend and a claim's sentence instead of carrying its own copy. A deck
   built before the change is unaffected: a slide entry that still carries the text wins
   until the project moves it (the user, 2026-11-01).
+
 - **Each slide field a deck cannot reflow carries a character limit** (`contract/`, a table
   of field to characters; `skills/presentation/deck-input-files/SKILL.md`;
   `contract/figure_contract.md`). Body prose flows onto as many slides as it needs, and
@@ -209,13 +175,61 @@ below shipped in 0.1.53 unannounced (D-192).
   tools already work this way; until this ships, the schema and the prose describe a lock that no
   project has (the user, 2026-11-04, MQ95 in `meta/QUESTIONS.yaml`).
 
+- **An input declared so that a folder is inventoried completely, rather than because a computation read it** (`schemas/artifact-manifest.schema.yaml`, which requires `path` and `sha256` on every `inputs` item and has nowhere to say which kind this is; `contract/audit_contract.md`, the transformation audit's input check). A project declared its correspondence archive among the 48 inputs of its input inventory, with the role `project_context` in its own table, and the archive was then consolidated: the declared checksum no longer matched, the transformation audit of that step stopped at its first stage, and the first step of the analysis reads FAIL although no number in the project depends on those bytes (the Hess manager, 2026-10-30). The failure is structural: any document a person maintains, declared inside an inventory, fails that step's transformation audit the next time anyone edits it. What must change: the manifest's `inputs` item can say that a file is project context rather than data, and the audit's input check records a mismatch on such an item without stopping the subject. Until it ships, a project re-records the checksum after every edit, which is a fix to be made again at every consolidation.
+
+## 0.1.68
+
+The first contract release since the repositories were folded: a lock names pinned tools and the image by version alone, the release step works where the contract has no `repo/` level, and the project layout changes committed since 0.1.67.
+
+- **The release step reads `versions/` inside the contract's own folder** (`tools/release.sh`, `tests/test_release_from_one_folder.sh`), committed on 2026-12-08. Since the contract lost its `repo/` level the step looked for `versions/` one folder above it and refused every release; it now reads either layout and leaves `versions/` out of the comparison with the previous copy on disk.
+
+- **A lock names a pinned tool and the image by version alone, and a resolver finds them** (`contract/versioning.md`, "Project lock"; `schemas/contract-lock.schema.yaml`; `tools/lock_paths.py`, `tools/lock_paths.R`, `tests/test_lock_paths.py`), committed on 2026-12-08 and shipping at the next release. A lock wrote each tool's and the image's host path, which a move of the machine's folders left stale in every project. The resolver reads `AGENT_TOOLS` (set by the launcher and job system 0.2.111 wherever the store is bound), then the machine's `system/config.yaml` above the project, then a lock's own older `path`. Scripts switch to it before any lock drops its paths (the user's decision of 2026-12-08, MQ174 in the Meta-Agent's records).
+
+- **What the Reproducibility Audit's clone holds, and what `clean` covers** (`contract/reproducibility.md`, "The clone"; `contract/audit_contract.md`, "The audit's own setup"), committed on 2026-11-05 and shipping at the next release. The clone was said to hold every manifest, README and characterization table, and `clean` to ask whether the working tree was committed, while the clone resets tracked files and removes untracked ones: a manifest and a README are the rerun's own outputs, gitignored, and none of them comes from production, so the audit was told to carry files it cannot have and to answer for staleness that the comparison with the rerun already answers. The clone now holds what the repository tracks, which is what a rerun cannot reproduce, and `clean` covers tracked files alone and says so. The reproducibility auditor asked for the Meta-Agent's decision on it in its outbox item on the repository no longer holding what the clone contract says it holds, of 2026-11-04, and this is that decision.
+
+- **The release step works on one folder of the repository that holds it**, installed on 2026-11-05 with the fold (`tools/release.sh`, `tests/test_release_from_one_folder.sh`, `.gitignore`). The fold of the nested repositories leaves the contract as a working folder in `analysis_agent_def` rather than a repository of its own (`MQ96`), and the script this replaces exported a whole tag of its own repository, so it would have released nothing from then on. It reads the one folder for every check, tags `contract-vX.Y.Z`, exports `git archive HEAD:<folder>`, takes the list of files changed since the previous release from the previous tag where the repository still has it and from a comparison against the newest released copy where it does not, compares the installed copy with a fresh export instead of a whole-repository diff, runs the test suite with no cache written, and finds the images folder in either domain's shared resources. 20 cases beside it pass.
+
+- **A project's lock and registry live in its `meta_data/` folder** (`contract/project_layout.md`,
+  "Required project locations"; `examples/project_tree.txt`; `README.md`; `tools/paths.py`;
+  `tools/validate_project.py`). The Meta-Agent wrote files at each project's root, one bind each,
+  and kept `.bak` copies of the lock beside them. The lock and the registry move into one folder
+  that the project's repository tracks, so a change to the lock is a commit and not a copy. The
+  layout page names the folder; `paths.py` takes a lock in it as marking the project root and
+  `validate_project.py` takes it as the required lock. A project that has not moved the files is
+  unchanged, since both tools accept either place. `PROJECT_RULES.md` stays at the root (the
+  user, 2026-10-31).
+
+- **No project keeps a `CURRENT.md`** (`contract/project_layout.md`, "Project state documents";
+  `examples/project_tree.txt`; `README.md`). The state note each project kept, read at the start of a
+  session and replaced after substantive work, is work on every session for a page nobody reads: the
+  state a reader wants is in the manifests, the audit view and the session's own report, and the
+  decisions are in `DECISIONS.md`. The layout page now lists `ANALYSIS.md`, `DECISIONS.md` and
+  `QUESTIONS.md`, and the analysis agent's type rules no longer ask for the file (the user,
+  2026-10-30).
+
+- **Temporary material goes in the writing agent's `scratch/`, not in a documents folder**
+  (`contract/project_layout.md`, "`workspace/docs/`" and "`<agent>/scratch/`"). One project's
+  documents folder held two handoffs between sessions, three draft replies to a collaborator and a
+  running communications note beside its state documents, which a reader opening that folder cannot
+  tell from current documentation. The layout page now says what does not go there, and gives
+  `scratch/` its own place beside `output/`: ignored by Git, read by nothing else, and free to empty,
+  so nothing a claim, a manifest, a result or a document depends on may live in it. A letter that
+  arrived stays an input recorded in `sources.yaml`, and a draft reply is scratch only until it is
+  sent (the user, 2026-10-30).
+
+- **A project's own rules are one file at its root, not one folder per agent**
+  (`contract/project_layout.md`, "State and control documents"). In one project the nine
+  per-agent rule files held 211 lines, of which six pairs were the same two rules copied six
+  times over, and most of every file was the same paragraph naming which tier it is and who
+  writes it, which the first tier every agent reads already states. `PROJECT_RULES.md` at the
+  project root now holds them, with a heading per agent for what is one agent's, and no agent
+  folder carries a `rules/` directory (the user, 2026-10-30).
+
 - **A file the audit view cannot read is named rather than skipped** (`tools/audit_view.py`, `contract/audit_contract.md`, "The audit view"; `tests/test_audit_view_unreadable.py`), committed on 2026-11-09 and shipping at the next release. A result, a manifest or `claims.yaml` that would not parse was dropped in silence, and so was a result schema that could not be read, which left every result passing the check on the identity components it must record. A subject whose result will not parse then reads in the grid exactly like one no auditor has reached, and that is the reading that asks for nothing: the view is what a manager and the user read to know what is owed. Each such file is now recorded with what went wrong, printed last in the text output, carried under `unreadable` in `--yaml`, and the exit status is 2. An empty result file is not one of them: it is valid YAML that records no status, which is a result still being written. The same conflation was found and fixed in the Meta-Agent's generated state on the same day, where a readable result with no status was counted as unreadable. Four cases cover it and the suite's 125 pass.
 
 - **A figure's rendered image is named for the figure, and every reader takes the name from the manifest** (`contract/figure_contract.md`, "Preferred structure"; `contract/audit_contract.md`, the Figure fidelity `inputs` entry; the figure auditor's `lib/figure_result.py` and `tools/test_figure_result.py` in the analysis domain's definitions), committed on 2026-11-11 and shipping at the next release. The user asked on 2026-10-23 that each figure's images carry a unique file name, because six figures downloaded into one folder each wrote `figure.png` over the last. One project renamed them to `<figure_id>_<short_name>.png` and the audit's `inputs` check then read a missing file for all six of its figures, which is a must-run entry, so no figure of it could be audited at all (the Hess analysis agent through that project's manager, 2026-10-23 and 2026-10-30). The structure shows the figure's own stem, the check reads the path the manifest's `outputs` records, and a project that still writes `figure.png` records that path and is read the same way.
 
 - **A relative `location` in `sources.yaml` is resolved against the workspace** (`tools/declared_inputs.py`, `tests/test_declared_inputs.py`), committed on 2026-11-11 and shipping at the next release. A project reaches another project's store by the workspace's own name for it, a link in the workspace, never by a host path, so `location` is relative. One side of the comparison resolved it against the process working directory while the other resolved against the workspace it was given: run from anywhere but the workspace, the validator reported all 41 attributed inputs of one project as unattributed (the Hess analysis agent through its manager, 2026-10-21, confirmed still so at v0.1.66). An absolute `location` is unchanged.
-
-- **An input declared so that a folder is inventoried completely, rather than because a computation read it** (`schemas/artifact-manifest.schema.yaml`, which requires `path` and `sha256` on every `inputs` item and has nowhere to say which kind this is; `contract/audit_contract.md`, the transformation audit's input check). A project declared its correspondence archive among the 48 inputs of its input inventory, with the role `project_context` in its own table, and the archive was then consolidated: the declared checksum no longer matched, the transformation audit of that step stopped at its first stage, and the first step of the analysis reads FAIL although no number in the project depends on those bytes (the Hess manager, 2026-10-30). The failure is structural: any document a person maintains, declared inside an inventory, fails that step's transformation audit the next time anyone edits it. What must change: the manifest's `inputs` item can say that a file is project context rather than data, and the audit's input check records a mismatch on such an item without stopping the subject. Until it ships, a project re-records the checksum after every edit, which is a fix to be made again at every consolidation.
 
 ## 0.1.67
 
