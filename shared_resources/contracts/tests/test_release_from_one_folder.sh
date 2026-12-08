@@ -135,6 +135,26 @@ check "a failing suite stops the release" "$rc" 1
 check "and the version it refused is not tagged" "$(git -C "$TOP" tag --list 'contract-v0.1.71')" ""
 check "and no version folder was written" "$(test -e "$CONTRACTS/versions/v0.1.71" && echo yes || echo no)" no
 
+# 6. The contract as its own folder, with no repo/ level: versions/ sits inside the
+#    source, untracked, and a released copy on disk with no tag is compared against.
+FLAT="$TMP/flat/analysis_agent_def"
+FC="$FLAT/shared_resources/contracts"
+mkdir -p "$FC/tools" "$FC/contract" "$FC/tests" "$FC/versions/v0.1.67/contract"
+cp "$SCRIPT" "$FC/tools/release.sh"
+printf '__pycache__/\n*.pyc\n.pytest_cache/\nversions/\n' > "$FC/.gitignore"
+echo "0.1.68" > "$FC/VERSION"
+echo "the audit contract" > "$FC/contract/audit_contract.md"
+echo "the older audit contract" > "$FC/versions/v0.1.67/contract/audit_contract.md"
+printf "def test_nothing():\n    assert True\n" > "$FC/tests/test_nothing.py"
+printf '# Changelog\n\n## Unreleased\n\n## 0.1.68\n\n- A release with no repo/ level (`contract/audit_contract.md`, `tools/release.sh`, `tests/test_nothing.py`, `.gitignore`).\n' > "$FC/CHANGELOG.md"
+git -C "$FLAT" init -q
+git -C "$FLAT" add -A
+git -C "$FLAT" -c user.name=t -c user.email=t@t commit -q -m "the contract with no repo/ level"
+rc="$(bash "$FC/tools/release.sh" > "$TMP/out.txt" 2>&1; echo $?)"
+check "a contract with versions/ inside its own folder releases" "$rc" 0
+check "into that versions/ folder" "$(cat "$FC/versions/v0.1.68/contract/audit_contract.md" 2>/dev/null)" "the audit contract"
+grep -q "every file changed since v0.1.67" "$TMP/out.txt" && ok "and compares against the copy on disk, leaving versions/ itself out" || bad "the changed-file check did not run against v0.1.67: $(tail -3 "$TMP/out.txt")"
+
 echo
 echo "$pass passed, $fail failed"
 python3 -c "import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$TMP"

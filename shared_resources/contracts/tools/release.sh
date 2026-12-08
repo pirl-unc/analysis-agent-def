@@ -36,7 +36,10 @@ CHECK_ONLY=0
 
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"   # .../<source>/tools
 SOURCE="$(dirname "$HERE")"
-CONTRACTS="$(dirname "$SOURCE")"
+# The released copies sit beside the source folder (<contracts>/repo next to
+# <contracts>/versions) or, since the contract lost its repo/ level, inside it
+# (<contracts>/versions, untracked). Either is read.
+if [ -d "$SOURCE/versions" ]; then CONTRACTS="$SOURCE"; else CONTRACTS="$(dirname "$SOURCE")"; fi
 VERSIONS="$CONTRACTS/versions"
 
 fail() { echo "release: $1" >&2; exit 1; }
@@ -91,7 +94,7 @@ elif [ -n "$PREVDIR" ]; then
     SINCE="$(basename "$PREVDIR") (the released copy on disk; its commit is not in $TOP)"
     # `diff` exits non-zero when it finds a difference, which under pipefail would end
     # the release where finding differences is the whole point.
-    CHANGED="$( { diff -rq -x RELEASE_COMMIT -x __pycache__ "$PREVDIR" "$SOURCE" 2>/dev/null || true; } \
+    CHANGED="$( { diff -rq -x RELEASE_COMMIT -x __pycache__ -x versions -x .pytest_cache "$PREVDIR" "$SOURCE" 2>/dev/null || true; } \
         | sed -n -e "s|^Files $PREVDIR/\(.*\) and .* differ$|\1|p" \
                  -e "s|^Only in $SOURCE[/]*\(.*\): \(.*\)$|\1/\2|p" \
         | sed 's|^/||')"
