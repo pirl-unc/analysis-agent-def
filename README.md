@@ -238,23 +238,45 @@ analysis_agent_def/
 ├── shared_resources/
 │   ├── contracts/                the Analysis Contract: its repository and its released
 │   │                             versions, which every project's lock pins one of
-│   ├── agent_analysis_r/  _py/  _sh/   the three deterministic libraries
+│   ├── agent_analysis_r/  _py/  _sh/   deterministic, tested code the canonical scripts
+│   │                             and the audits call, one library per language
 │   ├── diagrams/                 the two charts of the architecture, each generated from
 │   │                             its own schedule document; the PNG the README above shows
 │   │                             is tracked, the HTML and PDF are not
 │   └── DOMAIN_RULES.md           a layer of the unfinished rule split, not in force
-├── analysis/                     the agent that does the analysis
-├── presenter/                    the decks and the documents beside them
-├── raft_run_designer/            the LENS and RAFT run recipes
-├── science_context/              the Scientific Context Review
-├── statistics/  rationale/  reproducibility/            three of the five audits
-├── transformation_fidelity/  figure_fidelity/           the other two
-├── gamer/                        the drill agent's code
-├── project_manager/              what this domain adds to the types meta defines: the
-├── communicator/                 third rule layer of each, in rules/DOMAIN_TYPE_RULES.md,
-├── loki/                         and the tools and records that are this domain's
-├── heimdall/                     (the manager's stale-audit list, audit dispatch and
-│                                 review sheet; Loki's R library; Heimdall's trust records)
+├── analysis/                     only the analysis agent's type rules: its code is each
+│                                 project's own, and the libraries it calls are the ones
+│                                 under shared_resources/
+├── presenter/                    the shared presentation library (build_deck.py and the
+│                                 review bundle builder), deck_check.py and their tests;
+│                                 a project builds its decks from a copy of that library
+│                                 and thin scripts of its own
+├── raft_run_designer/            its type rules and the checks a run is assembled with:
+│                                 fastq placement, reference and annotation agreement,
+│                                 workflow module dependencies, and the capture and
+│                                 hashing of a run's provenance
+├── science_context/              the review's type rules, the result record it writes
+│                                 (lib/review_result.py) and the tools that list a
+│                                 project's claims and install the library into it
+├── statistics/  rationale/  reproducibility/      one folder per audit: its type rules,
+├── transformation_fidelity/  figure_fidelity/     the verification code in its lib/ and
+│                                 the tools that run that code against a project
+├── gamer/                        the game builder: three HTML shells (ordering,
+│                                 categorizing, multiple choice), the JS and style they
+│                                 share, and build.py, which checks each question bank
+│                                 and builds it into one self-contained HTML game, one
+│                                 bank folder per project and one for general biology
+├── project_manager/              the manager's third rule layer and its tools: the
+│                                 stale-audit list, the dispatch of an audit round and
+│                                 the review sheet
+├── communicator/                 its third rule layer and faithful.py, the two-way
+│                                 check that refuses a write-up that drops or invents a
+│                                 number, an identifier, a path or a negation
+├── loki/                         its third rule layer and mutate.R, the library that
+│                                 plants each fault class in a copied project
+├── heimdall/                     no rule layer and no code: the per-auditor trust
+│                                 records and auditor_improvements.yaml, what was found
+│                                 wrong in each auditor and what was done about it
 ├── raft_assistant/               a specialist that works in this folder: its rule file,
 │                                 its notes and its tools are tracked, its sessions are
 │                                 not. Its tools include every importer and builder of
