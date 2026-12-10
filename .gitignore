@@ -31,7 +31,8 @@ shared_resources/agent_analysis_r/.copied_from
 shared_resources/agent_analysis_py/
 shared_resources/agent_analysis_sh/
 shared_resources/workflows/
-# Rendered charts: regenerated from their schedule documents, never tracked (META-D09).
+# Rendered charts are regenerated from their schedule documents and not tracked,
+# except the PNG of the analysis chart that README.md shows (META-D09).
 shared_resources/diagrams/**/*.html
 shared_resources/diagrams/**/*.pdf
 shared_resources/diagrams/**/*.svg
